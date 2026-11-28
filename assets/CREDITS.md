@@ -25,6 +25,11 @@ Everything here is free to use commercially. The prepared files live in `public/
 | Freesound sound 257456 | [freesound.org/s/257456](https://freesound.org/s/257456/), via the [FSD50K](https://zenodo.org/records/4060432) dataset | CC0 1.0 | The clock in The Other Lamp (`sounds/clock-tick.mp3`) |
 | Freesound sound 146209 | [freesound.org/s/146209](https://freesound.org/s/146209/), via the [FSD50K](https://zenodo.org/records/4060432) dataset | CC0 1.0 | The street door in The Other Lamp (`sounds/street-door.mp3`) |
 | Freesound sound 152976 | [freesound.org/s/152976](https://freesound.org/s/152976/), via the [FSD50K](https://zenodo.org/records/4060432) dataset | CC0 1.0 | The old door in The Other Lamp (`sounds/door-creak.mp3`) |
+| Freesound sound 350578 | [freesound.org/s/350578](https://freesound.org/s/350578/), via the [FSD50K](https://zenodo.org/records/4060432) dataset | CC0 1.0 | The wind and the dust storm in Seed Vault (`sounds/desert-wind.mp3`, `sounds/dust-storm.mp3`) |
+| Freesound sound 235566 | [freesound.org/s/235566](https://freesound.org/s/235566/), via the [FSD50K](https://zenodo.org/records/4060432) dataset | CC0 1.0 | The robot's tracks and head in Seed Vault (`sounds/robot-*.mp3`) |
+| Freesound sound 388764 | [freesound.org/s/388764](https://freesound.org/s/388764/), via the [FSD50K](https://zenodo.org/records/4060432) dataset | CC0 1.0 | Pouring water in Seed Vault (`sounds/can-fill.mp3`, `sounds/canteen-pour.mp3`, `sounds/water-drain.mp3`) |
+| Freesound sound 243779 | [freesound.org/s/243779](https://freesound.org/s/243779/), via the [FSD50K](https://zenodo.org/records/4060432) dataset | CC0 1.0 | Thunder in Seed Vault (`sounds/thunder.mp3`) |
+| Freesound sound 244053 | [freesound.org/s/244053](https://freesound.org/s/244053/), via the [FSD50K](https://zenodo.org/records/4060432) dataset | CC0 1.0 | Rain in Seed Vault (`sounds/rain-heavy.mp3`) |
 | AmbientCG textures PaintedPlaster011, PaintedPlaster012, Tiles038, Wood060, Fabric030 | [ambientcg.com](https://ambientcg.com), via the [nyuuzyou/ambientcg](https://huggingface.co/datasets/nyuuzyou/ambientcg) mirror | CC0 1.0 | Plaster, floor tiles, wood and cloth in the flats (`textures/`) |
 | Microsoft Rocketbox avatar `Female_Child_02` and animations | [Microsoft](https://github.com/microsoft/Microsoft-Rocketbox) | MIT | The girl in Seed Vault (`characters/rb-seed-girl.glb`, `animations/rb-girl-*.glb`) |
 | "Wasteland Robot" | [luddepubde](https://sketchfab.com/3d-models/23e952d905ca4bc788517afd9086edd7) | CC BY 4.0 | Grandpa's robot in Seed Vault (`props/wasteland-robot.glb`) |
@@ -38,7 +43,7 @@ Everything here is free to use commercially. The prepared files live in `public/
 | "Mango Tree" | [stealth86](https://sketchfab.com/3d-models/4b186052228d43d8b3fbb63213677de8) | CC BY 4.0 | The sprout and the grown tree in Seed Vault (`props/mango-tree.glb`) |
 | AmbientCG texture Ground031 | [ambientcg.com](https://ambientcg.com), via the [nyuuzyou/ambientcg](https://huggingface.co/datasets/nyuuzyou/ambientcg) mirror | CC0 1.0 | Cracked earth on the dust plain (`textures/ground031/`) |
 
-Made in code (no external asset): terrain, trees, village, lanterns, sky, fireflies; Route 7's flood, palms, poles and bus stops; all music and sound effects except The Other Lamp's.
+Made in code (no external asset): terrain, trees, village, lanterns, sky, fireflies; Route 7's flood, palms, poles and bus stops; all music and sound effects except The Other Lamp's and Seed Vault's.
 
 Quaternius' packs were fetched from public GitHub mirrors (see `tools/fetch-sources.sh`) because the official download sites aren't reachable from our build environment. They are the free "Standard" editions; consider supporting Quaternius on Patreon.
 

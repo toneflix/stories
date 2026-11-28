@@ -24,7 +24,18 @@ type V3 = [number, number, number];
 /** The seed's hole, in the vault's shade on the west side of its rise. */
 export const PLOT: [number, number] = [-6.2, 29.5];
 
+const sfx = (at: number, id: string): Cue => ({ at, type: 'sfx', id });
+
 export const CUES: Cue[] = [
+  // the robot rolls, turns its head, fills her can; the storm comes and goes
+  sfx(0.2, 'roll'), sfx(26.0, 'nudge'), sfx(27.5, 'servo'), sfx(30.8, 'fill'), sfx(34.5, 'servo'), sfx(37, 'roll'),
+  sfx(38.5, 'storm'), sfx(62, 'roll'), sfx(71.5, 'servo'), sfx(88.6, 'servo'),
+  // the robot's water
+  sfx(93.0, 'servo'), sfx(93.4, 'nudge'), sfx(95.0, 'drain'), sfx(99.0, 'servo'), sfx(102.4, 'servo'),
+  // her water
+  sfx(200.5, 'servo'), sfx(201.8, 'pour'), sfx(210, 'roll'),
+  // the rain
+  sfx(309.5, 'thunder'), sfx(311.5, 'rain'), sfx(319.5, 'sputter'), sfx(322.0, 'servo'),
   { at: 2.5, type: 'voice', id: 'r1' },
   { at: 13.0, type: 'voice', id: 'r2' },
   { at: 49.5, type: 'voice', id: 'r3' },
