@@ -48,5 +48,11 @@ export function useStoryFrame(cb: (s: FrameState, three: RootState) => void, pri
 /** Register an object the viewer can click during a `wait` or `choice` cue with this target name. */
 export function useHitTarget(name: string, obj: THREE.Object3D | null | undefined) {
   const clock = useClock();
-  if (obj) clock.targets.set(name, obj);
+  if (!obj) return;
+  // kept off the camera's layer, so no render pass (depth, ambient occlusion) ever draws it
+  obj.traverse((o) => o.layers.set(HIT_LAYER));
+  clock.targets.set(name, obj);
 }
+
+/** The layer hit targets live on: clicks see it, cameras don't. */
+export const HIT_LAYER = 31;

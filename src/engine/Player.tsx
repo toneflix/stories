@@ -8,7 +8,7 @@ import { REAL } from './look';
 import { lens } from './lens';
 import { surfaceLoads } from './surface';
 import { CameraBlurEffect, StyleEffect } from './style';
-import { ClockContext, StoryClock, useClock } from './clock';
+import { ClockContext, HIT_LAYER, StoryClock, useClock } from './clock';
 import { Mixer, loadNarration, encodeWav, type NarrationManifest } from './audio';
 import { clamp, smoothstep } from './timeline';
 import { defineStory, type ChoiceOption, type Cue, type StoryDefinition } from './types';
@@ -314,6 +314,7 @@ function LookAround({ waiting, onHit }: { waiting: Hold | null; onHit: (option?:
   waitRef.current = waiting;
   useEffect(() => {
     const el = gl.domElement, s = st.current, ray = new THREE.Raycaster();
+    ray.layers.enable(HIT_LAYER);
     const ndc = (e: PointerEvent | MouseEvent) => {
       const r = el.getBoundingClientRect();
       return new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
