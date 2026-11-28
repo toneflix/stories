@@ -26,6 +26,17 @@ Everything here is free to use commercially. The prepared files live in `public/
 | Freesound sound 146209 | [freesound.org/s/146209](https://freesound.org/s/146209/), via the [FSD50K](https://zenodo.org/records/4060432) dataset | CC0 1.0 | The street door in The Other Lamp (`sounds/street-door.mp3`) |
 | Freesound sound 152976 | [freesound.org/s/152976](https://freesound.org/s/152976/), via the [FSD50K](https://zenodo.org/records/4060432) dataset | CC0 1.0 | The old door in The Other Lamp (`sounds/door-creak.mp3`) |
 | AmbientCG textures PaintedPlaster011, PaintedPlaster012, Tiles038, Wood060, Fabric030 | [ambientcg.com](https://ambientcg.com), via the [nyuuzyou/ambientcg](https://huggingface.co/datasets/nyuuzyou/ambientcg) mirror | CC0 1.0 | Plaster, floor tiles, wood and cloth in the flats (`textures/`) |
+| Microsoft Rocketbox avatar `Female_Child_02` and animations | [Microsoft](https://github.com/microsoft/Microsoft-Rocketbox) | MIT | The girl in Seed Vault (`characters/rb-seed-girl.glb`, `animations/rb-girl-*.glb`) |
+| "Wasteland Robot" | [luddepubde](https://sketchfab.com/3d-models/23e952d905ca4bc788517afd9086edd7) | CC BY 4.0 | Grandpa's robot in Seed Vault (`props/wasteland-robot.glb`) |
+| "Devil's Slide Bunker - Pacifica, CA" | [azadbal](https://sketchfab.com/3d-models/52982f5a24834be48dab4057d2df1c3d) | CC BY 4.0 | The vault in Seed Vault (`props/vault-bunker.glb`) |
+| "Plastic Jerrycan" | [sk9542](https://sketchfab.com/3d-models/071ee7fa1d4548aba415b0558a5379ed) | CC BY 4.0 | The water can in Seed Vault (`props/jerrycan.glb`) |
+| "Old Dead Tree" | [Harry_L](https://sketchfab.com/3d-models/8c680561463a4e909fd24b4cc8bc7e48) | CC BY 4.0 | The dead tree in Seed Vault (`props/dead-tree.glb`) |
+| "Car Wreck Low-Poly" | [vinrax](https://sketchfab.com/3d-models/87cbb2ec7a994c2a9e7bd7a62f1f7ff3) | CC BY 4.0 | A wreck on the plain in Seed Vault (`props/car-wreck.glb`) |
+| "Rusted alfa romeo old car" | [mimekiru](https://sketchfab.com/3d-models/83bcb308c4434646946b7ed08c154f3c) | CC BY 4.0 | A wreck on the plain in Seed Vault (`props/rusted-car.glb`) |
+| "Canteen" | [Multipainkiller_Studio](https://sketchfab.com/3d-models/af1878eba1a94ef3ae44d67d43fb6f3e) | CC BY 4.0 | Her canteen in Seed Vault (`props/canteen.glb`) |
+| "Colorful Mango" | [DigitalSouls](https://sketchfab.com/3d-models/1c5abb0dd9424a829ea1e16f6a07fc7a) | CC BY 4.0 | The mango seed in Seed Vault (`props/mango.glb`) |
+| "Mango Tree" | [stealth86](https://sketchfab.com/3d-models/4b186052228d43d8b3fbb63213677de8) | CC BY 4.0 | The sprout and the grown tree in Seed Vault (`props/mango-tree.glb`) |
+| AmbientCG texture Ground031 | [ambientcg.com](https://ambientcg.com), via the [nyuuzyou/ambientcg](https://huggingface.co/datasets/nyuuzyou/ambientcg) mirror | CC0 1.0 | Cracked earth on the dust plain (`textures/ground031/`) |
 
 Made in code (no external asset): terrain, trees, village, lanterns, sky, fireflies; Route 7's flood, palms, poles and bus stops; all music and sound effects except The Other Lamp's.
 

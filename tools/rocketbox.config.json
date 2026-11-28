@@ -15,6 +15,11 @@
       "dir": "../.sources/rocketbox/avatars/Business_Female_01",
       "name": "Business_Female_01",
       "out": "../.sources/people/rb-donor.glb"
+    },
+    {
+      "dir": "../.sources/rocketbox/avatars/Female_Child_02",
+      "name": "Female_Child_02",
+      "out": "../public/assets/characters/rb-seed-girl.glb"
     }
   ],
   "clips": [
@@ -84,6 +89,86 @@
       "src": "../.sources/rocketbox/anims/f_idle_neutral_01.max.fbx",
       "name": "Idle_Loop",
       "out": "../public/assets/animations/rb-neighbour-idle.glb"
+    },
+    {
+      "src": "../.sources/rocketbox/anims/f_walk_neutral_02.max.fbx",
+      "name": "Walk_Loop",
+      "inPlace": true,
+      "out": "../public/assets/animations/rb-girl-walk.glb",
+      "rootScale": 0.824
+    },
+    {
+      "src": "../.sources/rocketbox/anims/f_idle_neutral_02.max.fbx",
+      "name": "Idle_Loop",
+      "out": "../public/assets/animations/rb-girl-idle.glb",
+      "rootScale": 0.824
+    },
+    {
+      "src": "../.sources/rocketbox/anims/f_crouch_in.max.fbx",
+      "name": "Crouch_In",
+      "out": "../public/assets/animations/rb-girl-crouch-in.glb",
+      "rootScale": 0.824
+    },
+    {
+      "src": "../.sources/rocketbox/anims/f_crouch_idle.max.fbx",
+      "name": "Crouch_Idle_Loop",
+      "out": "../public/assets/animations/rb-girl-crouch.glb",
+      "rootScale": 0.824
+    },
+    {
+      "src": "../.sources/rocketbox/anims/f_crouch_gestic.max.fbx",
+      "name": "Crouch_Gesture",
+      "out": "../public/assets/animations/rb-girl-crouch-gesture.glb",
+      "rootScale": 0.824
+    },
+    {
+      "src": "../.sources/rocketbox/anims/f_crouch_out.max.fbx",
+      "name": "Crouch_Out",
+      "out": "../public/assets/animations/rb-girl-crouch-out.glb",
+      "rootScale": 0.824
+    },
+    {
+      "src": "../.sources/rocketbox/anims/f_idle_look_around_02.max.fbx",
+      "name": "Look_Around",
+      "out": "../public/assets/animations/rb-girl-look.glb",
+      "rootScale": 0.824
+    },
+    {
+      "src": "../.sources/rocketbox/anims/f_idle_cough_01.max.fbx",
+      "name": "Cough",
+      "out": "../public/assets/animations/rb-girl-cough.glb",
+      "rootScale": 0.824
+    },
+    {
+      "src": "../.sources/rocketbox/anims/f_hold_bag_idle_01.max.fbx",
+      "name": "Hold_Loop",
+      "out": "../public/assets/animations/rb-girl-hold.glb",
+      "rootScale": 0.824
+    },
+    {
+      "src": "../.sources/rocketbox/anims/f_cheer_02.max.fbx",
+      "name": "Cheer",
+      "out": "../public/assets/animations/rb-girl-cheer.glb",
+      "rootScale": 0.824
+    },
+    {
+      "src": "../.sources/rocketbox/anims/f_idle_dust_01.max.fbx",
+      "name": "Dust_Off",
+      "out": "../public/assets/animations/rb-girl-dust.glb",
+      "rootScale": 0.824
+    },
+    {
+      "src": "../.sources/rocketbox/anims/f_gestic_listen_sad_01.max.fbx",
+      "name": "Sad_Loop",
+      "out": "../public/assets/animations/rb-girl-sad.glb",
+      "rootScale": 0.824
+    },
+    {
+      "src": "../.sources/rocketbox/anims/f_run_slow_01.max.fbx",
+      "name": "Run_Loop",
+      "inPlace": true,
+      "out": "../public/assets/animations/rb-girl-run.glb",
+      "rootScale": 0.824
     }
   ]
 }
