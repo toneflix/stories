@@ -25,10 +25,25 @@ await page.goto(`${server.resolvedUrls.local[0]}tools/convert/rocketbox.html`);
 await page.waitForFunction(() => document.documentElement.dataset.ready === '1');
 const fsUrl = (p) => '/@fs' + r(p);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
-/** Write the exported file, then slim it: drop redundant keyframes, JPEG the opaque textures. */
-const write = async (out, b64) => {
+/**
+ * Write the exported file, then slim it: drop redundant keyframes, JPEG the opaque textures.
+ * `rig` fits it to a rig other than the adults': children's skeletons are named Bip02, and a
+ * clip for a smaller body keeps only its joint turns (bone lengths stay the child's own) and
+ * its root move, scaled by `rootScale`.
+ */
+const write = async (out, b64, rig = {}) => {
   fs.mkdirSync(path.dirname(r(out)), { recursive: true });
   const doc = await io.readBinary(new Uint8Array(Buffer.from(b64, 'base64')));
+  for (const n of doc.getRoot().listNodes()) if (/^Bip0[2-9]/.test(n.getName())) n.setName(n.getName().replace(/^Bip0\d/, 'Bip01'));
+  if (rig.rootScale) for (const a of doc.getRoot().listAnimations()) for (const c of a.listChannels()) {
+    const root = c.getTargetNode()?.getName() === 'Bip01';
+    if (c.getTargetPath() === 'scale' || (c.getTargetPath() === 'translation' && !root)) { c.getSampler()?.dispose(); c.dispose(); continue; }
+    if (c.getTargetPath() === 'translation') {
+      const o = c.getSampler().getOutput(), v = o.getArray().slice();
+      for (let i = 0; i < v.length; i++) v[i] *= rig.rootScale;
+      c.getSampler().setOutput(o.clone().setArray(v));
+    }
+  }
   jpegOpaqueTextures(doc);
   await doc.transform(resample({ tolerance: 1e-4 }), prune({ keepLeaves: true }), dedup());
   await io.write(r(out), doc);
@@ -36,5 +51,5 @@ const write = async (out, b64) => {
 };
 
 for (const a of cfg.avatars ?? []) await write(a.out, await page.evaluate(([d, n, o]) => window.avatar(d, n, o), [fsUrl(a.dir), a.name, { greyHair: !!a.greyHair }]));
-for (const c of cfg.clips ?? []) await write(c.out, await page.evaluate(([u, n, p]) => window.clip(u, n, p), [fsUrl(c.src), c.name, !!c.inPlace]));
+for (const c of cfg.clips ?? []) await write(c.out, await page.evaluate(([u, n, p]) => window.clip(u, n, p), [fsUrl(c.src), c.name, !!c.inPlace]), { rootScale: c.rootScale });
 await browser.close(); await server.close();
