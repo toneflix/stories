@@ -143,6 +143,12 @@
       "textureSize": 1024,
       "simplify": 0.6,
       "simplifyError": 0.004
+    },
+    {
+      "src": "../.sources/props/seedling.glb",
+      "out": "../public/assets/props/seedling.glb",
+      "drop": "^Object_[23]$",
+      "textureSize": 512
     }
   ]
 }

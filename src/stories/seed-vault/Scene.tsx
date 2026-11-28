@@ -133,7 +133,7 @@ function Robot({ robot }: { robot: RobotModel }) {
 
 /** The hole, its spoil, the seed and the wet patch; the sprout in the other endings. */
 function Plot() {
-  const [mango, tree] = useGLTF(['mango', 'mango-tree'].map((n) => asset(`props/${n}.glb`)));
+  const [mango, seedling] = useGLTF(['mango', 'seedling'].map((n) => asset(`props/${n}.glb`)));
   const p = useMemo(() => {
     const y = plotY();
     const soilMat = surface(new THREE.MeshStandardMaterial({ color: '#8a6a4c', roughness: 1 }), 'ground031', { size: 0.8, detail: 0.8, relief: 0.8 });
@@ -157,10 +157,13 @@ function Plot() {
       const m = o as THREE.Mesh;
       if (m.isMesh) { const mat = (m.material as THREE.MeshStandardMaterial).clone(); mat.color.set('#d8c49a'); mat.map = null; mat.roughness = 0.9; m.material = mat; }
     });
-    const shoot = fitProp(tree.scene, 0.28);
-    shoot.position.set(PX, y, PZ);
+    // a young seedling: one stem and a few leaves, its stem planted in the middle of the mound
+    const shoot = fitProp(seedling.scene, 0.24);
+    shoot.children[0].position.x = shoot.children[0].position.z = 0;
+    shoot.position.set(PX, y - 0.01, PZ);
+    shoot.rotation.y = 2.2;
     return { hole, spoil, mound, wet, seed, shoot, y };
-  }, [mango, tree]);
+  }, [mango, seedling]);
   useStoryFrame(({ t }) => {
     const s = S.at(t);
     p.hole.visible = s.dug > 0.05 && s.soil < 0.6 && t < 199;
