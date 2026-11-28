@@ -1,0 +1,11 @@
+{
+  "voice": "narrator",
+  "lines": [
+    { "id": "r1", "text": "Grandpa built the robot to find things worth keeping." },
+    { "id": "r2", "text": "The last thing it found was a mango seed." },
+    { "id": "r3", "text": "He said the ground by the old vault still remembered rain." },
+    { "id": "r4", "text": "It's still there, keeping it." },
+    { "id": "r5", "text": "They came back every week." },
+    { "id": "r6", "text": "The rain came. The robot stayed." }
+  ]
+}
