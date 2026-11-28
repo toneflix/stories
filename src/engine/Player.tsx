@@ -395,7 +395,8 @@ function exposeCapture(def: StoryDefinition, clock: StoryClock) {
     __story: {
       id: def.id, title: def.title, duration: def.duration,
       renderAt(t: number) {
-        clock.t = t; clock.idle = t;
+        // a time inside an alternate ending renders that ending, so its frames can be checked too
+        clock.t = t; clock.idle = t; clock.end = endAt(def, t);
         advance(performance.now());
       },
       async soundtrackWav() {
