@@ -265,6 +265,7 @@ function Director({ def, running, waiting, onCue, onEnd }: {
  */
 function StyledFinish() {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  const scene = useThree((s) => s.scene);
   const clock = useClock();
   const fx = useMemo(() => ({
     dof: new DepthOfFieldEffect(camera, { focusDistance: lens.focus, focusRange: 2, bokehScale: MOBILE ? 1.5 : 2.5, resolutionScale: 0.5 }),
@@ -283,6 +284,7 @@ function StyledFinish() {
     fx.dof.cocMaterial.focusDistance = lens.focus;
     fx.dof.cocMaterial.focusRange = Math.max(0.6, lens.focus * 0.5);
     fx.style.time = clock.t;
+    fx.style.fog = scene.fog instanceof THREE.FogExp2 ? scene.fog.density : 0;
   }, 0.95);
   return (
     <EffectComposer multisampling={0}>

@@ -44,7 +44,7 @@ export class CameraBlurEffect extends Effect {
 }
 
 const styleFrag = /* glsl */ `
-uniform float uInk, uTone, uContrast, uSat, uHalftone, uGrain, uTime;
+uniform float uInk, uTone, uContrast, uSat, uHalftone, uGrain, uTime, uFog;
 uniform vec3 uShadow, uLight;
 float lum(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 float lz(vec2 uv) { return -getViewZ(readDepth(uv)); }
@@ -64,6 +64,8 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
   float z = lz(uv);
   float dz = max(max(lz(uv + vec2(px.x, 0.)), lz(uv - vec2(px.x, 0.))), max(lz(uv + vec2(0., px.y)), lz(uv - vec2(0., px.y)))) - z;
   float ink = smoothstep(.06, .16, dz / max(z, .3)) * (1. - smoothstep(8., 40., z)) * uInk;
+  // and gone where fog hides the form
+  ink *= exp(-pow(uFog * z * 1.5, 2.));
 
   // grade, in display space: cool shadows, warm lights, an S-curve, richer mids
   vec3 s = pow(max(c, 0.), vec3(1. / 2.2));
@@ -115,11 +117,13 @@ export class StyleEffect extends Effect {
       attributes: EffectAttribute.DEPTH | EffectAttribute.CONVOLUTION,
       uniforms: new Map<string, THREE.Uniform>([
         ['uInk', new THREE.Uniform(ink)], ['uTone', new THREE.Uniform(tone)], ['uContrast', new THREE.Uniform(contrast)], ['uSat', new THREE.Uniform(saturation)], ['uHalftone', new THREE.Uniform(halftone)],
-        ['uGrain', new THREE.Uniform(grain)], ['uTime', new THREE.Uniform(0)],
+        ['uGrain', new THREE.Uniform(grain)], ['uTime', new THREE.Uniform(0)], ['uFog', new THREE.Uniform(0)],
         ['uShadow', new THREE.Uniform(new THREE.Color(shadow))], ['uLight', new THREE.Uniform(new THREE.Color(light))],
       ]),
     });
   }
   /** Story time, so the grain moves frame to frame but renders the same every export. */
   set time(t: number) { this.uniforms.get('uTime')!.value = t; }
+  /** Density of the scene's exponential fog (0 for none). */
+  set fog(d: number) { this.uniforms.get('uFog')!.value = d; }
 }
