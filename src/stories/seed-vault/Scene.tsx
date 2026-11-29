@@ -7,10 +7,10 @@ import { solveTwoBone } from '../../engine/ik';
 import { surface } from '../../engine/surface';
 import { NarratorCamera } from '../../engine/camera';
 import { publicUrl } from '../../engine/types';
-import { smoothstep } from '../../engine/timeline';
+import { Track, smoothstep, type Key } from '../../engine/timeline';
 import { BlowingDust, PlainSky, Rain, fitProp, groundAt, useDustPlain } from '../../sets/dust-plain';
 import { useRobot, type Robot as RobotModel } from '../../characters/robot';
-import { CAMERA, DUST_AT, HER, HER_CLIPS, PLOT, RAIN, RAIN_FALL, ROBOT, S, STRIDE, WIND, weather } from './script';
+import { CAMERA, CHOICE, DUST_AT, FACE, HANDS, HER, HER_CLIPS, HER_WATER, PLOT, RAIN, RAIN_FALL, ROBOT, S, STRIDE, WIND, weather } from './script';
 
 const asset = (p: string) => publicUrl(`assets/${p}`);
 type V3 = [number, number, number];
@@ -53,8 +53,6 @@ function onGround(o: THREE.Object3D, x: number, z: number, face: number, len = 1
   o.rotation.set(Math.atan2(back - front, len), face, Math.atan2(right - left, wid), 'YXZ');
 }
 
-/** The jerrycan: on the robot's back, or in her hand. */
-const CAN = { obj: null as THREE.Object3D | null };
 /** A thin column of falling water. */
 function waterStream() {
   return new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.02, 1, 10, 1, true),
@@ -71,27 +69,11 @@ function pour(stream: THREE.Mesh, top: THREE.Vector3, bottom: THREE.Vector3, k: 
   stream.rotateX(Math.PI / 2);
 }
 
-/** Her canteen, on a strap at her hip, or in her hand. */
-const CANTEEN = { obj: null as THREE.Object3D | null };
-
 function Robot({ robot }: { robot: RobotModel }) {
-  const [can, tree] = useGLTF(['jerrycan', 'mango-tree'].map((n) => asset(`props/${n}.glb`)));
-  const parts = useMemo(() => {
-    const jerry = fitProp(can.scene, 0.42);
-    CAN.obj = jerry;
-    // water from its drain, falling onto the seed
-    const stream = waterStream();
-    const spark = new THREE.PointLight('#bfe0ff', 0, 3, 2);
-    // years later: the mango tree over the plot
-    const grown = fitProp(tree.scene, 3.6);
-    grown.position.set(PX - 0.2, plotY() - 0.05, PZ + 0.1);
-    grown.visible = false;
-    // the scan's leaves are near black in our light: lift them a little
-    grown.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (m?.color) m.color.multiply(new THREE.Color(1.25, 1.1, 0.8)); });
-    return { jerry, stream, spark, grown };
-  }, [can, tree]);
+  const parts = useMemo(() => ({ stream: waterStream(), spark: new THREE.PointLight('#bfe0ff', 0, 3, 2) }), []);
   const hit = useMemo(() => new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.1, 1.4), new THREE.MeshBasicMaterial({ visible: false })), []);
   useHitTarget('robot', hit);
+  const v = useMemo(() => new THREE.Vector3(), []);
   useStoryFrame(({ t, idle }) => {
     const s = S.at(t);
     const { p, face } = ROBOT.at(t);
@@ -104,90 +86,90 @@ function Robot({ robot }: { robot: RobotModel }) {
     const glow = Math.max(s.lamp, 0.12 * (1 - s.age) * (t < 106 || t > 199 ? 1 : 1 - smoothstep(106, 109.5, t)));
     (robot.lens.material as THREE.MeshBasicMaterial).color.set('#ffd9a0').multiplyScalar(glow * 6);
     robot.setAge(s.age);
-    // the can rides on its back until she lifts it
-    if (s.canHand <= 0) {
-      robot.root.updateMatrixWorld(true);
-      parts.jerry.position.copy(robot.deck).applyMatrix4(robot.root.matrixWorld);
-      parts.jerry.rotation.set(robot.root.rotation.x, face + Math.PI / 2, robot.root.rotation.z, 'YXZ');
-    }
-    // the drain under its body
-    pour(parts.stream, robot.root.localToWorld(new THREE.Vector3(0, 0.22, 0.6)), new THREE.Vector3(PX + 0.05, plotY(), PZ), s.drain);
+    // the drain under its body, standing over the seed
+    const drainY = robot.root.localToWorld(v.set(0, 0.22, 0.6)).y;
+    pour(parts.stream, v.set(PX, drainY, PZ), new THREE.Vector3(PX, plotY(), PZ), s.drain);
     // the lamp shorting out in the rain
     const flick = s.spark > 0 && s.spark < 1 ? (Math.sin(t * 61) * Math.sin(t * 23.3) > 0.2 ? 1 : 0) : 0;
     parts.spark.intensity = flick * 6;
     parts.spark.position.copy(robot.head.localToWorld(robot.lens.position.clone()));
     if (flick) (robot.lens.material as THREE.MeshBasicMaterial).color.set('#cfe8ff').multiplyScalar(5);
-    parts.grown.visible = s.tree > 0.5;
   });
   return (
     <>
       <primitive object={robot.root} />
       <primitive object={hit} />
-      <primitive object={parts.jerry} />
       <primitive object={parts.stream} />
       <primitive object={parts.spark} />
-      <primitive object={parts.grown} />
     </>
   );
 }
 
-/** The hole, its spoil, the seed and the wet patch; the sprout in the other endings. */
+/** Shared between the plot and her hands: the seed and the bundle it is wrapped in. */
+const SEED = { obj: null as THREE.Object3D | null };
+
+/** The hole, its spoil, the wet patch; the sprout in the other endings and the grown seedling in the original. */
 function Plot() {
   const [mango, seedling] = useGLTF(['mango', 'seedling'].map((n) => asset(`props/${n}.glb`)));
   const p = useMemo(() => {
-    const y = plotY();
     const soilMat = surface(new THREE.MeshStandardMaterial({ color: '#8a6a4c', roughness: 1 }), 'ground031', { size: 0.8, detail: 0.8, relief: 0.8 });
-    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.16, 24), new THREE.MeshStandardMaterial({ color: '#3a281a', roughness: 1 }));
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.13, 24), new THREE.MeshStandardMaterial({ color: '#3a281a', roughness: 1 }));
     hole.rotation.x = -Math.PI / 2;
-    hole.position.set(PX, y + 0.012, PZ);
-    const spoil = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), soilMat);
-    spoil.position.set(PX + 0.27, y - 0.02, PZ + 0.05);
-    spoil.scale.set(1, 0.35, 0.8);
-    const mound = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), soilMat);
-    mound.position.set(PX, y - 0.01, PZ);
-    mound.scale.set(1, 0.25, 1);
+    const spoil = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), soilMat);
+    const mound = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), soilMat);
     for (const m of [spoil, mound]) m.castShadow = m.receiveShadow = true;
-    const wet = new THREE.Mesh(new THREE.CircleGeometry(0.55, 32), new THREE.MeshStandardMaterial({ color: '#2b1d12', roughness: 0.35, transparent: true, opacity: 0, depthWrite: false }));
+    const wet = new THREE.Mesh(new THREE.CircleGeometry(0.5, 32), new THREE.MeshStandardMaterial({ color: '#2b1d12', roughness: 0.35, transparent: true, opacity: 0, depthWrite: false }));
     wet.rotation.x = -Math.PI / 2;
-    wet.position.set(PX + 0.05, y + 0.015, PZ);
     // a mango stone: the fruit's scan, pressed flat and dried to the husk's colour
-    const seed = fitProp(mango.scene, 0.06);
+    const seed = fitProp(mango.scene, 0.075);
     seed.scale.z *= 0.45;
     seed.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.isMesh) { const mat = (m.material as THREE.MeshStandardMaterial).clone(); mat.color.set('#d8c49a'); mat.map = null; mat.roughness = 0.9; m.material = mat; }
     });
     // a young seedling: one stem and a few leaves, its stem planted in the middle of the mound
-    const shoot = fitProp(seedling.scene, 0.24);
-    shoot.children[0].position.x = shoot.children[0].position.z = 0;
-    shoot.position.set(PX, y - 0.01, PZ);
-    shoot.rotation.y = 2.2;
-    return { hole, spoil, mound, wet, seed, shoot, y };
+    const plant = (size: number) => {
+      const o = fitProp(seedling.scene, size);
+      o.children[0].position.x = o.children[0].position.z = 0;
+      o.rotation.y = 2.2;
+      return o;
+    };
+    const shoot = plant(0.24), young = plant(0.42);
+    return { hole, spoil, mound, wet, seed, shoot, young, placed: false };
   }, [mango, seedling]);
+  SEED.obj = p.seed;
   useStoryFrame(({ t }) => {
-    const s = S.at(t);
-    p.hole.visible = s.dug > 0.05 && s.soil < 0.6 && t < 199;
-    p.hole.scale.setScalar(Math.min(1, s.dug * 1.5));
-    p.spoil.visible = s.dug > 0.05;
-    p.spoil.scale.set(Math.min(1, s.dug), 0.35 * Math.min(1, s.dug) * (1 - s.soil * 0.7), 0.8 * Math.min(1, s.dug));
-    p.mound.visible = s.soil > 0.3;
+    const s = S.at(t), y = plotY();
+    if (!p.placed) {
+      // the ground under the vault is only known once the set has loaded
+      p.placed = true;
+      p.hole.position.set(PX, y + 0.012, PZ);
+      p.spoil.position.set(PX - 0.3, y - 0.02, PZ - 0.1);
+      p.mound.position.set(PX, y - 0.01, PZ);
+      p.wet.position.set(PX + 0.03, y + 0.015, PZ);
+      p.shoot.position.set(PX, y - 0.01, PZ);
+      p.young.position.set(PX, y - 0.02, PZ);
+    }
+    // the hole widens with each scoop; the spoil heap grows beside it and goes back in
+    p.hole.visible = s.dug > 0.03 && s.soil < 0.25 && t < 199;
+    p.hole.scale.setScalar(0.35 + 0.65 * Math.min(1, s.dug));
+    p.spoil.visible = s.dug > 0.03 && s.soil < 0.98;
+    const heap = Math.min(1, s.dug) * (1 - s.soil);
+    p.spoil.scale.set(0.4 + 0.6 * heap, 0.35 * heap + 0.02, 0.8 * (0.4 + 0.6 * heap));
+    p.mound.visible = s.soil > 0.02;
+    p.mound.scale.set(0.8 + 0.2 * s.soil, 0.06 + 0.2 * s.soil, 0.8 + 0.2 * s.soil);
     (p.wet.material as THREE.MeshStandardMaterial).opacity = Math.min(0.85, s.wet * 0.85);
     p.wet.visible = s.wet > 0.01 && s.tree < 0.5;
-    // the seed lies in the cloth until it goes into the hole
-    p.seed.visible = (t > 12 && t < 21.5) || (s.seedIn > 0 && s.soil < 0.5 && t < 199);
-    if (s.seedIn > 0) p.seed.position.set(PX, p.y + 0.12 - s.seedIn * 0.15, PZ);
     p.shoot.visible = s.sprout > 0.5;
-    (p.seed.userData as { inCloth?: boolean }).inCloth = t < 21.5;
+    p.young.visible = s.tree > 0.5;
   });
-  SEED.obj = p.seed;
   return (
     <>
       <primitive object={p.hole} /><primitive object={p.spoil} /><primitive object={p.mound} />
-      <primitive object={p.wet} /><primitive object={p.seed} /><primitive object={p.shoot} />
+      <primitive object={p.wet} /><primitive object={p.seed} /><primitive object={p.shoot} /><primitive object={p.young} />
     </>
   );
 }
-const SEED = { obj: null as THREE.Object3D | null };
 
 /** An invisible sky over the vault for the third choice ("Wait for rain"). */
 function SkyTarget() {
@@ -230,23 +212,81 @@ function plantFeet(her: Character) {
   }
 }
 
+type K4 = Key<number[]>;
+const H = HANDS;
+/** Hand targets near the hole, as [dx, dy, dz, weight] from the hole and the ground there. */
+const HOLE = [0, 0.05, 0], NEAR = [-0.02, 0.05, -0.13], LIFT = [-0.15, 0.2, -0.15], SPOIL = [-0.3, 0.09, -0.12], ABOVE = [-0.08, 0.16, 0.02];
+const BRACE = [0.2, 0.05, -0.02], CLOTH_AT = [0.3, 0.03, -0.12];
+/** Her right hand: scoops from the hole onto the heap, then pushes the heap back in. */
+const RIGHT = new Track<number[]>([
+  { t: H.dig - 0.3, v: [...LIFT, 0] },
+  ...Array.from({ length: H.scoops }, (_, c): K4[] => {
+    const t0 = H.dig + c * H.scoop;
+    return [{ t: t0, v: [...HOLE, 1] }, { t: t0 + 0.45, v: [...NEAR, 1] }, { t: t0 + 0.75, v: [...LIFT, 1] }, { t: t0 + 1.0, v: [...SPOIL, 1] }, { t: t0 + 1.2, v: [...ABOVE, 1] }];
+  }).flat(),
+  { t: H.dig + H.scoops * H.scoop + 0.3, v: [...ABOVE, 0] },
+  { t: H.sweep - 0.25, v: [-0.27, 0.07, -0.08, 0] }, { t: H.sweep, v: [-0.27, 0.07, -0.08, 1] },
+  { t: H.sweep + 0.6, v: [-0.04, 0.06, 0, 1] }, { t: H.sweep + 0.9, v: [-0.25, 0.08, -0.06, 1] }, { t: H.sweep + 1.5, v: [-0.04, 0.06, 0, 1] },
+  { t: H.swept, v: [-0.06, 0.14, -0.08, 1] }, { t: H.swept + 0.3, v: [-0.06, 0.14, -0.08, 0] },
+]);
+/** Her left hand: braced on the ground, then the seed from the cloth into the hole, then the soil. */
+const LEFT = new Track<number[]>([
+  { t: H.dig - 0.2, v: [...BRACE, 0] }, { t: H.dig + 0.2, v: [...BRACE, 1] }, { t: H.seedReach, v: [...BRACE, 1] },
+  { t: H.seedGrab - 0.15, v: [CLOTH_AT[0], 0.06, CLOTH_AT[2], 1] }, { t: H.seedGrab, v: [CLOTH_AT[0], 0.06, CLOTH_AT[2], 1] },
+  { t: H.seedOver, v: [0, 0.2, -0.02, 1] }, { t: H.seedDrop, v: [0, 0.07, 0, 1] }, { t: H.seedDrop + 0.4, v: [0.12, 0.16, -0.1, 1] },
+  { t: H.sweep, v: [0.25, 0.07, 0.03, 1] }, { t: H.sweep + 0.6, v: [0.04, 0.06, 0.01, 1] }, { t: H.sweep + 0.9, v: [0.25, 0.08, 0.05, 1] },
+  { t: H.sweep + 1.5, v: [0.04, 0.06, 0.01, 1] }, { t: H.swept, v: [0.08, 0.14, -0.08, 1] }, { t: H.swept + 0.3, v: [0.08, 0.14, -0.08, 0] },
+]);
+const fromHole = (v: number[], out: THREE.Vector3) => out.set(PX + v[0], plotY() + v[1], PZ + v[2]);
+const ease = (a: number, b: number, t: number) => smoothstep(a, b, t);
+
+/** When she sets the can down: once in each ending. */
+const canDown = (t: number) => (t >= RAIN.from - 0.1 ? H.canDown[2] : t >= HER_WATER.from - 0.1 ? H.canDown[1] : H.canDown[0]);
+/** Where the can is: on the robot's back, in her right hand, or on the ground where she set it. */
+function canIs(t: number): 'deck' | 'hand' | 'ground' {
+  if (t < H.canLift) return 'deck';
+  // later on, it rides on the robot's back again
+  if ((t >= 126 && t < HER_WATER.from - 0.1) || (t >= 222 && t < RAIN.from - 0.1)) return 'deck';
+  return t < canDown(t) + 0.7 ? 'hand' : 'ground';
+}
+/** How far the can is tipped: over the hole, a few drops, a shake; upright again as she sets it down. */
+function canTilt(t: number) {
+  if (t < H.canTip) return 0;
+  const down = canDown(t);
+  const shake = t < CHOICE ? Math.sin((t - H.canShake) * 26) * 0.14 * smoothstep(H.canShake, H.canShake + 0.15, t) * (1 - smoothstep(CHOICE - 0.2, CHOICE, t)) : 0;
+  return (smoothstep(H.canTip, H.canTip + 0.6, t) * 2.0 + shake) * (1 - smoothstep(down, down + 0.4, t));
+}
+
+/** Turns `bone` by `angle` about a world axis. */
+const _q = new THREE.Quaternion(), _qp = new THREE.Quaternion(), _qw = new THREE.Quaternion();
+function bendWorld(bone: THREE.Object3D, axis: THREE.Vector3, angle: number) {
+  if (Math.abs(angle) < 1e-4) return;
+  bone.getWorldQuaternion(_qw);
+  _qw.premultiply(_q.setFromAxisAngle(axis, angle));
+  bone.parent!.getWorldQuaternion(_qp);
+  bone.quaternion.copy(_qw.premultiply(_qp.invert()));
+  bone.updateMatrixWorld(true);
+}
+
 function Girl({ robot }: { robot: RobotModel }) {
   const her = useCharacter(GIRL);
-  const [canteenSrc] = useGLTF([asset('props/canteen.glb')]);
+  const [canteenSrc, canSrc] = useGLTF([asset('props/canteen.glb'), asset('props/jerrycan.glb')]);
   const bits = useMemo(() => {
     const canteen = fitProp(canteenSrc.scene, 0.2);
-    CANTEEN.obj = canteen;
+    const jerry = fitProp(canSrc.scene, 0.42);
     // the cloth the seed is wrapped in
     const cloth = new THREE.Mesh(new THREE.SphereGeometry(0.07, 18, 10), new THREE.MeshStandardMaterial({ color: '#b89a72', roughness: 1 }));
     cloth.scale.set(1.2, 0.5, 1.0);
     cloth.castShadow = true;
-    return { canteen, cloth, stream: waterStream() };
-  }, [canteenSrc]);
+    return { canteen, jerry, cloth, stream: waterStream(), drops: waterStream() };
+  }, [canteenSrc, canSrc]);
   const hit = useMemo(() => new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), new THREE.MeshBasicMaterial({ visible: false })), []);
   useHitTarget('canteen', hit);
-  const v = useMemo(() => ({ a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3() }), []);
+  const v = useMemo(() => ({ a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), d: new THREE.Vector3(), e: new THREE.Vector3(), q: new THREE.Quaternion(), q2: new THREE.Quaternion() }), []);
+  /** The can's handle and the canteen's waist, where a hand closes on them (in their own frames). */
+  const GRIP = useMemo(() => new THREE.Vector3(0, 0.4, 0), []), CGRIP = useMemo(() => new THREE.Vector3(0, 0.1, 0), []);
   useStoryFrame(({ t, idle }) => {
-    const s = S.at(t);
+    const s = S.at(t), y = plotY();
     const clips = HER_CLIPS.sample(t, idle).map((c) => (STRIDE[c.clip] ? { ...c, time: HER.walked(t) / STRIDE[c.clip] } : c));
     her.pose(clips);
     her.root.getObjectByName('Bip01')!.position.x = 0;
@@ -261,72 +301,142 @@ function Girl({ robot }: { robot: RobotModel }) {
     her.root.updateMatrixWorld(true);
     plantFeet(her);
 
+    const fwd = new THREE.Vector3(fx, 0, fz), side = new THREE.Vector3(fz, 0, -fx), up = new THREE.Vector3(0, 1, 0);
+    // she leans in over the hole while she works it
+    const lean = Math.min(smoothstep(H.dig - 0.6, H.dig, t), 1 - smoothstep(H.swept, H.swept + 0.6, t)) * 0.8
+      + (canIs(t) === 'deck' ? 0 : Math.min(t >= HER_WATER.from - 0.1 ? 1 : smoothstep(H.canOver - 0.4, H.canOver, t), 1 - smoothstep(canDown(t) + 0.7, canDown(t) + 1.2, t)) * 0.25);
+    for (const b of ['Bip01_Spine1', 'Bip01_Spine2']) bendWorld(her.bone(b), side, lean / 2);
+
     // where she looks
+    robot.root.updateMatrixWorld(true);
     const head = robot.head.getWorldPosition(v.c);
+    const hole = v.d.set(PX, y, PZ);
     let look: THREE.Vector3 | null = null;
-    if (t > 12 && t < 21.5) look = v.a.copy(bits.cloth.position);
-    else if (t > 27 && t < 35) look = v.a.copy(head);
-    else if (t > 70 && t < 92) look = v.a.set(PX, plotY(), PZ);
-    else if (t > 92 && t < 113) look = v.a.copy(head);
-    else if (t > 200 && t < 210) look = v.a.set(PX, plotY(), PZ);
-    else if (t > 222 && t < 236) look = v.a.set(PX, plotY() + 0.1, PZ);
-    else if (t > 312 && t < 320) look = v.a.set(PX, 20, PZ + 6);
-    else if (t > 320 && t < 344) look = v.a.copy(head);
+    if (t > 12 && t < 21.5) look = bits.cloth.position;
+    else if (t > 70 && t < H.seedReach) look = hole;
+    else if (t >= H.seedReach && t < H.seedGrab + 0.1) look = bits.cloth.position;
+    else if (t >= H.seedGrab + 0.1 && t < 83) look = hole;
+    else if (t > 84.8 && t < 86.8) look = bits.jerry.position;
+    else if (t > 89.2 && t < 94) look = hole;
+    else if (t >= 94 && t < 113) look = head;
+    else if (t > 200 && t < 208) look = hole;
+    else if (t > 222 && t < 236) look = v.e.set(PX, y + 0.1, PZ);
+    else if (t > 314 && t < 320) look = v.e.set(PX, 20, PZ + 6);
+    else if (t > 320 && t < 344) look = head;
     if (look) {
       lookAt(her.bone('neck_01'), her.root, look, 0.5, 0.6);
       lookAt(her.bone('Head'), her.root, look, 0.7, 0.8);
     }
 
-    const shoulderR = her.bone('upperarm_r').getWorldPosition(v.b);
-    const fwd = new THREE.Vector3(fx, 0, fz), side = new THREE.Vector3(fz, 0, -fx);
-    // the bundle held at her chest, both hands under it
-    bits.cloth.visible = t > 11.5 && t < 22;
-    if (bits.cloth.visible) {
-      const at = shoulderR.clone().addScaledVector(side, 0.11).addScaledVector(fwd, 0.26).setY(shoulderR.y - 0.28);
-      bits.cloth.position.copy(at);
-      bits.cloth.rotation.set(0, face, 0);
-      const w = smoothstep(11.5, 12.6, t) * (1 - smoothstep(21.2, 22, t));
-      for (const [k, sgn] of [['r', -1], ['l', 1]] as const) {
-        const target = at.clone().addScaledVector(side, sgn * 0.07).setY(at.y - 0.04);
-        const pole = her.bone(`upperarm_${k}`).getWorldPosition(new THREE.Vector3()).addScaledVector(side, sgn * 0.3).setY(at.y - 0.4);
-        solveTwoBone(her.bone(`upperarm_${k}`), her.bone(`lowerarm_${k}`), her.bone(`hand_${k}`), target, pole, w);
-      }
-      if (SEED.obj) {
-        SEED.obj.position.copy(at).setY(at.y + 0.03 + s.bundle * 0.015);
-        SEED.obj.rotation.set(0, face, 0);
-        SEED.obj.visible = s.bundle > 0.3;
+    const shoulderR = her.bone('upperarm_r').getWorldPosition(new THREE.Vector3());
+    const shoulderL = her.bone('upperarm_l').getWorldPosition(new THREE.Vector3());
+    const poleR = shoulderR.clone().addScaledVector(side, -0.35).addScaledVector(fwd, -0.1).addScaledVector(up, -0.35);
+    const poleL = shoulderL.clone().addScaledVector(side, 0.35).addScaledVector(fwd, -0.1).addScaledVector(up, -0.35);
+    const reach = (k: 'r' | 'l', target: THREE.Vector3, w: number) =>
+      solveTwoBone(her.bone(`upperarm_${k}`), her.bone(`lowerarm_${k}`), her.bone(`hand_${k}`), target, k === 'r' ? poleR : poleL, w);
+    const palm = (k: 'R' | 'L', out: THREE.Vector3) =>
+      her.bone(`hand_${k.toLowerCase()}`).getWorldPosition(out).lerp(her.bone(`Bip01_${k}_Finger2`).getWorldPosition(new THREE.Vector3()), 0.6);
+
+    // the bundle: carried at her chest in both hands all the way, then set down beside the hole
+    const chest = shoulderR.clone().addScaledVector(side, 0.11).addScaledVector(fwd, 0.26).setY(shoulderR.y - 0.28);
+    const ground = fromHole(CLOTH_AT, new THREE.Vector3());
+    const setting = smoothstep(H.bundleDown, H.bundleDown + 0.8, t);
+    const onGround = t >= H.bundleDown && t < 126 || t >= HER_WATER.from - 0.1 && t < 222 || t >= RAIN.from - 0.1;
+    bits.cloth.visible = t < H.bundleDown + 0.8 || onGround;
+    bits.cloth.position.copy(t < H.bundleDown ? chest : chest.clone().lerp(ground, t < H.bundleDown + 0.8 ? setting : 1));
+    bits.cloth.rotation.set(0, face, 0);
+    const carry = t < H.bundleDown + 0.8 ? 1 : 1 - smoothstep(H.bundleDown + 0.8, H.bundleDown + 1.0, t);
+    if (carry > 0) for (const [k, sgn] of [['r', -1], ['l', 1]] as const) {
+      reach(k, bits.cloth.position.clone().addScaledVector(side, sgn * 0.07).setY(bits.cloth.position.y - 0.04), carry);
+    }
+
+    // digging, the seed and the soil
+    const r = RIGHT.sample(t), l = LEFT.sample(t);
+    if (r[3] > 0) reach('r', fromHole(r, new THREE.Vector3()), r[3]);
+    if (l[3] > 0) reach('l', fromHole(l, new THREE.Vector3()), l[3]);
+    const seed = SEED.obj;
+    if (seed) {
+      seed.rotation.set(0, face, 0);
+      if (t < H.seedGrab) {
+        // in the cloth, seen when it is opened
+        seed.visible = s.bundle > 0.3 && bits.cloth.visible;
+        seed.position.copy(bits.cloth.position).setY(bits.cloth.position.y + 0.03 + s.bundle * 0.015);
+      } else if (t < H.seedDrop) {
+        seed.visible = true;
+        palm('L', seed.position).y -= 0.035;
+      } else {
+        // let go just over the hole, it drops in and lies there until the soil covers it
+        seed.visible = s.soil < 0.5 && t < 199;
+        const fall = smoothstep(H.seedDrop, H.seedDrop + 0.15, t);
+        seed.position.set(PX, y + 0.05 - fall * 0.07, PZ);
       }
     }
-    // the jerrycan in her right hand, tipped to pour
-    if (CAN.obj && s.canHand > 0) {
-      const hold = shoulderR.clone().addScaledVector(fwd, 0.32).setY(shoulderR.y - 0.25 + s.canTilt * 0.08);
-      const pole = shoulderR.clone().addScaledVector(side, -0.4).setY(shoulderR.y - 0.5);
-      solveTwoBone(her.bone('upperarm_r'), her.bone('lowerarm_r'), her.bone('hand_r'), hold, pole, smoothstep(0, 0.5, s.canHand));
-      const hand = her.bone('hand_r').getWorldPosition(new THREE.Vector3());
-      robot.root.updateMatrixWorld(true);
-      const deck = robot.deck.clone().applyMatrix4(robot.root.matrixWorld);
-      CAN.obj.position.copy(deck).lerp(hand.setY(hand.y - 0.4), smoothstep(0.3, 1, s.canHand));
-      CAN.obj.rotation.set(0, face + Math.PI / 2, s.canTilt * 1.1, 'YXZ');
+
+    // the can: lifted off the robot's back by its handle, carried at her side, tipped over the hole, set down
+    const down = canDown(t), is = canIs(t);
+    const can = bits.jerry;
+    const deckAt = robot.deck.clone().applyMatrix4(robot.root.matrixWorld);
+    const qDeck = v.q.setFromEuler(new THREE.Euler(robot.root.rotation.x, ROBOT.at(t).face + Math.PI / 2, robot.root.rotation.z, 'YXZ'));
+    const qHand = v.q2.setFromEuler(new THREE.Euler(0, face + Math.PI / 2, canTilt(t), 'YXZ'));
+    const setAt = new THREE.Vector3(PX - 0.45, y, PZ + 0.05);
+    const handleOnDeck = deckAt.clone().add(GRIP.clone().applyQuaternion(qDeck));
+    const handleSet = setAt.clone().add(GRIP);
+    const atSide = shoulderR.clone().addScaledVector(side, -0.1).addScaledVector(fwd, 0.06).addScaledVector(up, -0.5);
+    const overHole = new THREE.Vector3(PX + 0.02, y + 0.4, PZ - 0.05);
+    const late = t >= HER_WATER.from - 0.1;
+    let target: THREE.Vector3 | null = null, w = 0;
+    if (!late && t >= H.canReach && t < H.canLift) { target = handleOnDeck; w = smoothstep(H.canReach, H.canLift - 0.1, t); }
+    else if (!late && t >= H.canLift && t < H.canCarry) { target = handleOnDeck.clone().lerp(atSide, ease(H.canLift, H.canCarry, t)); w = 1; }
+    else if (!late && t >= H.canCarry && t < H.canLower) { target = atSide; w = 1; }
+    else if (!late && t >= H.canLower && t < H.canOver) { target = atSide.clone().lerp(overHole, ease(H.canLower, H.canOver, t)); w = 1; }
+    else if (t >= H.canOver && t < down) { target = overHole; w = 1; }
+    else if (t >= down && t < down + 0.7) { target = overHole.clone().lerp(handleSet, ease(down, down + 0.7, t)); w = 1; }
+    else if (t >= down + 0.7 && t < down + 1.1) { target = handleSet; w = 1 - smoothstep(down + 0.7, down + 1.1, t); }
+    if (target && w > 0) reach('r', target.clone().addScaledVector(up, 0.03), w);
+    if (is === 'deck') {
+      can.quaternion.copy(qDeck);
+      can.position.copy(deckAt);
+    } else if (is === 'hand') {
+      // the handle stays in her palm; while she lifts it, it turns from the robot's heading to hers
+      can.quaternion.copy(qDeck).slerp(qHand, ease(H.canLift, H.canCarry, t));
+      if (late) can.quaternion.copy(qHand);
+      can.position.copy(palm('R', new THREE.Vector3())).sub(GRIP.clone().applyQuaternion(can.quaternion));
+    } else {
+      can.quaternion.setFromEuler(new THREE.Euler(0, FACE.north + Math.PI / 2, 0, 'YXZ'));
+      can.position.copy(setAt);
     }
+    // her left hand steadies its base while it is tipped; a few drops come out
+    const steady = Math.min(smoothstep(H.canTip - 0.2, H.canTip + 0.2, t), 1 - smoothstep(down, down + 0.3, t)) * (is === 'hand' && t >= H.canTip ? 1 : 0);
+    can.updateMatrixWorld(true);
+    if (steady > 0) reach('l', can.localToWorld(new THREE.Vector3(0, 0.06, 0)), steady);
+    const mouth = can.localToWorld(new THREE.Vector3(0, 0.42, 0));
+    pour(bits.drops, mouth, new THREE.Vector3(PX, y, PZ), t < 199 ? 0.3 * Math.min(smoothstep(H.canTip + 0.4, H.canTip + 0.5, t), 1 - smoothstep(H.canTip + 0.8, H.canTip + 1.0, t)) : 0);
+
     // a hand on the robot as it drains itself
-    if (s.handOn > 0) {
-      const top = head.clone().setY(head.y + 0.02);
-      const pole = her.bone('upperarm_l').getWorldPosition(new THREE.Vector3()).addScaledVector(side, 0.4).setY(top.y - 0.5);
-      solveTwoBone(her.bone('upperarm_l'), her.bone('lowerarm_l'), her.bone('hand_l'), top, pole, s.handOn);
-    }
-    // her canteen at her hip; in her hand to pour over the seed
+    if (s.handOn > 0) reach('l', head.clone().setY(head.y + 0.02), s.handOn);
+
+    // her canteen at her hip; in her right hand to pour over the seed
     const hip = her.bone('pelvis').getWorldPosition(new THREE.Vector3());
-    if (s.canteenPour > 0) {
-      const over = new THREE.Vector3(PX, plotY() + 0.35, PZ);
-      const pole = shoulderR.clone().addScaledVector(side, -0.4).setY(shoulderR.y - 0.5);
-      solveTwoBone(her.bone('upperarm_r'), her.bone('lowerarm_r'), her.bone('hand_r'), over, pole, smoothstep(0, 0.6, s.canteenPour));
-      bits.canteen.position.copy(her.bone('hand_r').getWorldPosition(new THREE.Vector3())).setY(over.y - 0.1);
-      bits.canteen.rotation.set(0, face, -s.canteenPour * 1.9, 'YXZ');
-      const mouth = bits.canteen.localToWorld(new THREE.Vector3(0, 0.1, 0));
-      pour(bits.stream, mouth, new THREE.Vector3(PX, plotY(), PZ), smoothstep(0.6, 1, s.canteenPour) * 0.8);
+    const onHip = hip.clone().addScaledVector(side, -0.16).addScaledVector(fwd, 0.02).setY(hip.y - 0.18);
+    const c0 = H.canteen;
+    const overC = new THREE.Vector3(PX, y + 0.42, PZ - 0.08);
+    let cw = 0, ct: THREE.Vector3 | null = null;
+    if (t >= c0 && t < c0 + 0.6) { ct = onHip.clone().add(CGRIP); cw = smoothstep(c0, c0 + 0.5, t); }
+    else if (t >= c0 + 0.6 && t < c0 + 1.3) { ct = onHip.clone().add(CGRIP).lerp(overC, ease(c0 + 0.6, c0 + 1.3, t)); cw = 1; }
+    else if (t >= c0 + 1.3 && t < c0 + 5.8) { ct = overC; cw = 1; }
+    else if (t >= c0 + 5.8 && t < c0 + 6.4) { ct = overC.clone().lerp(onHip.clone().add(CGRIP), ease(c0 + 5.8, c0 + 6.4, t)); cw = 1; }
+    else if (t >= c0 + 6.4 && t < c0 + 6.8) { ct = onHip.clone().add(CGRIP); cw = 1 - smoothstep(c0 + 6.4, c0 + 6.8, t); }
+    if (ct && cw > 0) reach('r', ct, cw);
+    const tip = Math.min(smoothstep(c0 + 1.2, c0 + 1.8, t), 1 - smoothstep(c0 + 5.2, c0 + 5.8, t)) * 1.9;
+    if (t >= c0 + 0.6 && t < c0 + 6.4) {
+      bits.canteen.rotation.set(0, face, -tip, 'YXZ');
+      bits.canteen.updateMatrixWorld();
+      bits.canteen.position.copy(palm('R', new THREE.Vector3())).sub(CGRIP.clone().applyEuler(bits.canteen.rotation));
+      bits.canteen.updateMatrixWorld();
+      pour(bits.stream, bits.canteen.localToWorld(new THREE.Vector3(0, 0.2, 0)), new THREE.Vector3(PX, y, PZ), smoothstep(c0 + 1.6, c0 + 2.0, t) * (1 - smoothstep(c0 + 4.8, c0 + 5.2, t)) * 0.8);
     } else {
       bits.stream.visible = false;
-      bits.canteen.position.copy(hip).addScaledVector(side, -0.16).addScaledVector(fwd, 0.02).setY(hip.y - 0.18);
+      bits.canteen.position.copy(onHip);
       bits.canteen.rotation.set(0, face + Math.PI / 2, 0);
     }
     hit.position.copy(hip);
@@ -335,8 +445,10 @@ function Girl({ robot }: { robot: RobotModel }) {
     <>
       <primitive object={her.root} />
       <primitive object={bits.canteen} />
+      <primitive object={bits.jerry} />
       <primitive object={bits.cloth} />
       <primitive object={bits.stream} />
+      <primitive object={bits.drops} />
       <primitive object={hit} />
     </>
   );

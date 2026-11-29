@@ -138,13 +138,6 @@
       "textureSize": 512
     },
     {
-      "src": "../.sources/props/mango-tree.glb",
-      "out": "../public/assets/props/mango-tree.glb",
-      "textureSize": 1024,
-      "simplify": 0.6,
-      "simplifyError": 0.004
-    },
-    {
       "src": "../.sources/props/seedling.glb",
       "out": "../public/assets/props/seedling.glb",
       "drop": "^Object_[23]$",
