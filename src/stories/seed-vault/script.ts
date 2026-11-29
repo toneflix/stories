@@ -32,7 +32,7 @@ export const CUES: Cue[] = [
   // the robot's water
   sfx(94.0, 'servo'), sfx(94.6, 'nudge'), sfx(96.2, 'drain'), sfx(99.0, 'servo'), sfx(102.4, 'servo'),
   // her water
-  sfx(201.0, 'servo'), sfx(202.8, 'pour'), sfx(210, 'roll'),
+  sfx(201.6, 'servo'), sfx(203.6, 'pour'), sfx(210, 'roll'),
   // the rain
   sfx(309.5, 'thunder'), sfx(311.5, 'rain'), sfx(319.5, 'sputter'), sfx(322.0, 'servo'),
   { at: 2.5, type: 'voice', id: 'r1' },
@@ -71,22 +71,19 @@ export const HANDS = {
   seedReach: 77.6, seedGrab: 78.3, seedOver: 79.0, seedDrop: 79.4,
   /** Both hands push the soil back. */
   sweep: 80.2, swept: 82.0,
-  /** She lifts the can off the robot's back, carries it to the hole and tips it. */
-  canReach: 85.9, canLift: 86.5, canCarry: 87.0, canLower: 89.4, canOver: 90.5, canTip: 90.6, canShake: 91.4,
-  /** She sets the can down beside her: once in each ending. */
-  canDown: [92.2, 200.2, 300.2],
+  /** She lifts the can off the robot's back, carries it to the hole and, standing, tips it. */
+  canReach: 85.9, canLift: 86.5, canCarry: 87.0, canLower: 89.4, canOver: 90.4, canTip: 90.6, canShake: 91.4,
+  /** She squats and sets the can down beside her: once in each ending. */
+  canDown: [92.6, 200.6, 300.6],
   /** Her water: the canteen off her hip, poured, and back. */
-  canteen: 201.2,
+  canteen: 202.0,
 };
 
 /** Scalar beats, seeked to story time every frame. */
 export const S = beats({
-  bundle: 0, dug: 0, soil: 0,
+  dug: 0, soil: 0,
   lamp: 0, headYaw: 0, headTilt: 0, drain: 0, wet: 0, handOn: 0, age: 0, tree: 0, sprout: 0, spark: 0,
 }, (tl, s) => {
-  // she peeks into the bundle as she walks; at the vault she opens it for the seed
-  tl.fromTo(s, { bundle: 0 }, { bundle: 1, duration: 1.6, ease: 'sine.inOut' }, 14.5).fromTo(s, { bundle: 1 }, { bundle: 0, duration: 1.2 }, 20.5);
-  tl.fromTo(s, { bundle: 0 }, { bundle: 1, duration: 0.6 }, 77.4);
   // in the storm the lamp comes on to light her way
   tl.fromTo(s, { lamp: 0 }, { lamp: 1, duration: 0.4 }, 30.5).fromTo(s, { lamp: 1 }, { lamp: 0, duration: 0.6 }, 61);
   // at the vault: she digs while the robot lights the hole, the seed goes in and is covered
@@ -110,12 +107,12 @@ export const S = beats({
   tl.fromTo(s, { headTilt: 0.35 }, { headTilt: 0.2, duration: 0.01 }, 126.0);
 
   // each alternate ending picks up from the moment of the choice
-  const atChoice = { bundle: 1, dug: 1, soil: 1, lamp: 0, headYaw: 0, headTilt: -0.6, drain: 0, wet: 0, handOn: 0, age: 0, tree: 0, sprout: 0, spark: 0 };
+  const atChoice = { dug: 1, soil: 1, lamp: 0, headYaw: 0, headTilt: -0.6, drain: 0, wet: 0, handOn: 0, age: 0, tree: 0, sprout: 0, spark: 0 };
   tl.set(s, atChoice, 199.9).set(s, atChoice, 299.9);
 
   // her water: she pours her canteen over the seed
-  tl.fromTo(s, { headTilt: -0.6 }, { headTilt: 0.6, duration: 1.2 }, 201.0);
-  tl.fromTo(s, { wet: 0 }, { wet: 0.7, duration: 4 }, 203.2);
+  tl.fromTo(s, { headTilt: -0.6 }, { headTilt: 0.6, duration: 1.2 }, 201.6);
+  tl.fromTo(s, { wet: 0 }, { wet: 0.7, duration: 4 }, 204.0);
   tl.fromTo(s, { sprout: 0 }, { sprout: 1, duration: 0.01 }, 222);
 
   // the rain: the robot's lamp shorts out in the wet
@@ -170,9 +167,9 @@ export const HER = new Ways([
   { t: 236, p: fl(PX - 0.6, PZ - 0.7), face: FACE.north + 0.4 },
   // the rain: she waits against the vault wall, steps out into the rain, then stays by the robot
   { t: 300, p: KNEEL, face: FACE.north },
-  { t: 302.6, p: KNEEL, face: FACE.north },
-  { t: 303.9, p: fl(PX, PZ + 0.85) },
-  { t: 305.3, p: fl(PX + 1.4, PZ + 0.9), face: FACE.west },
+  { t: 303.2, p: KNEEL, face: FACE.north },
+  { t: 304.5, p: fl(PX, PZ + 0.85) },
+  { t: 305.9, p: fl(PX + 1.4, PZ + 0.9), face: FACE.west },
   { t: 314.1, p: fl(PX + 1.4, PZ + 0.9), face: FACE.west },
   { t: 315.3, p: fl(PX + 0.25, PZ + 1.0), face: FACE.west },
   { t: 323.5, p: fl(PX + 0.25, PZ + 1.0), face: FACE.west },
@@ -188,25 +185,27 @@ export const HER_CLIPS = new ClipTrack([
   { clip: 'Walk_Loop', at: 83.6, fade: 0.4 },
   { clip: 'Idle_Loop', at: 85.9, fade: 0.4 },
   { clip: 'Walk_Loop', at: 87.0, fade: 0.4 },
-  { clip: 'Crouch_In', at: 89.4, fade: 0.3 },
-  { clip: 'Crouch_Idle_Loop', at: 90.7, fade: 0.5 },
-  { clip: 'Crouch_Out', at: 93.0, fade: 0.3 },
-  { clip: 'Idle_Loop', at: 94.6, fade: 0.5 },
+  { clip: 'Idle_Loop', at: 89.4, fade: 0.4 },
+  { clip: 'Crouch_In', at: 92.2, fade: 0.3 },
+  { clip: 'Crouch_Out', at: 93.6, fade: 0.3 },
+  { clip: 'Idle_Loop', at: 95.2, fade: 0.5 },
   { clip: 'Sad_Loop', at: 101.5, fade: 0.8 },
   { clip: 'Walk_Loop', at: 113.005, fade: 0 },
   { clip: 'Look_Around', at: 118.5, fade: 0.4 },
   { clip: 'Walk_Loop', at: 120.5, fade: 0.5 },
   { clip: 'Idle_Loop', at: 125.91, fade: 0 },
-  { clip: 'Crouch_Idle_Loop', at: 200, fade: 0 },
-  { clip: 'Crouch_Out', at: 207.8, fade: 0.3 },
-  { clip: 'Idle_Loop', at: 209.4, fade: 0.4 },
+  { clip: 'Idle_Loop', at: 200, fade: 0 },
+  { clip: 'Crouch_In', at: 200.2, fade: 0.3 },
+  { clip: 'Crouch_Idle_Loop', at: 201.5, fade: 0.5 },
+  { clip: 'Crouch_Out', at: 208.9, fade: 0.3 },
   { clip: 'Walk_Loop', at: 210, fade: 0 },
   { clip: 'Crouch_Idle_Loop', at: 222, fade: 0 },
-  { clip: 'Crouch_Idle_Loop', at: 300, fade: 0 },
-  { clip: 'Crouch_Out', at: 301.0, fade: 0.3 },
-  { clip: 'Walk_Loop', at: 302.6, fade: 0.4 },
-  { clip: 'Crouch_In', at: 305.3, fade: 0.4 },
-  { clip: 'Crouch_Idle_Loop', at: 306.6, fade: 0.5 },
+  { clip: 'Idle_Loop', at: 300, fade: 0 },
+  { clip: 'Crouch_In', at: 300.2, fade: 0.3 },
+  { clip: 'Crouch_Out', at: 301.6, fade: 0.3 },
+  { clip: 'Walk_Loop', at: 303.2, fade: 0.4 },
+  { clip: 'Crouch_In', at: 305.9, fade: 0.4 },
+  { clip: 'Crouch_Idle_Loop', at: 307.2, fade: 0.5 },
   { clip: 'Crouch_Out', at: 312.5, fade: 0.3 },
   { clip: 'Walk_Loop', at: 314.1, fade: 0.4 },
   { clip: 'Cheer', at: 315.3, fade: 0.5 },
@@ -265,18 +264,24 @@ export const CAMERA: CameraKey[] = [
   // the vault on its rise, out of the clearing dust
   { t: 62.01, pos: [-9, 1.5, 12], look: [1, 3, 32], fov: 46, cut: true },
   { t: 70, pos: [-10, 1.6, 18], look: [PX, 0.6, PZ], fov: 40 },
-  // digging, from the vault side so we see her face
-  { t: 70.01, pos: [PX + 0.4, 1.05, PZ + 2.1], look: [PX - 0.05, 0.4, PZ - 0.3], fov: 40, cut: true },
-  { t: 77.6, pos: [PX + 0.3, 0.95, PZ + 1.8], look: [PX - 0.05, 0.35, PZ - 0.3], fov: 36 },
-  // the seed into the hole, and the soil over it
-  { t: 77.61, pos: [PX - 1.15, 1.15, PZ + 1.35], look: [PX + 0.08, 0.28, PZ - 0.12], fov: 40, cut: true },
-  { t: 82.0, pos: [PX - 1.05, 1.1, PZ + 1.25], look: [PX + 0.08, 0.28, PZ - 0.12], fov: 36 },
+  // digging, a three-quarter view from her right, the heap growing on the near side
+  { t: 70.01, pos: [PX - 0.9, 1.45, PZ + 1.5], look: [PX - 0.05, 0.3, PZ - 0.15], fov: 40, cut: true },
+  { t: 77.6, pos: [PX - 0.85, 1.4, PZ + 1.4], look: [PX - 0.05, 0.28, PZ - 0.15], fov: 37 },
+  // the seed from the cloth to the hole
+  { t: 77.61, pos: [PX - 1.3, 1.15, PZ + 1.0], look: [PX + 0.1, 0.3, PZ - 0.15], fov: 40, cut: true },
+  { t: 79.45, pos: [PX - 1.25, 1.12, PZ + 0.95], look: [PX + 0.1, 0.3, PZ - 0.15], fov: 38 },
+  // the seed lying in the hole
+  { t: 79.46, pos: [PX + 0.15, 0.75, PZ + 0.75], look: [PX, 0.15, PZ - 0.02], fov: 34, cut: true },
+  { t: 80.5, pos: [PX + 0.14, 0.72, PZ + 0.7], look: [PX, 0.15, PZ - 0.02], fov: 32 },
+  // the soil pushed back over it
+  { t: 80.51, pos: [PX - 1.5, 1.2, PZ + 0.6], look: [PX, 0.3, PZ - 0.2], fov: 40, cut: true },
+  { t: 82.0, pos: [PX - 1.45, 1.18, PZ + 0.55], look: [PX, 0.32, PZ - 0.2], fov: 38 },
   // she fetches the can from the robot's back
   { t: 82.01, pos: [PX - 2.4, 1.35, PZ - 3.2], look: [PX + 0.9, 0.6, PZ - 0.1], fov: 42, cut: true },
   { t: 90.4, pos: [PX - 2.2, 1.3, PZ - 3.0], look: [PX + 0.6, 0.55, PZ - 0.2], fov: 40 },
   // the can tipped over the hole: empty. The robot looks up
-  { t: 90.41, pos: [PX - 0.95, 0.85, PZ + 1.05], look: [PX + 0.0, 0.38, PZ - 0.15], fov: 40, cut: true },
-  { t: 92, pos: [PX - 0.9, 0.83, PZ + 1.0], look: [PX + 0.0, 0.38, PZ - 0.15], fov: 36 },
+  { t: 90.41, pos: [PX - 1.0, 1.45, PZ + 2.1], look: [PX - 0.2, 0.85, PZ - 0.1], fov: 40, cut: true },
+  { t: 92, pos: [PX - 0.95, 1.42, PZ + 2.0], look: [PX - 0.2, 0.85, PZ - 0.1], fov: 37 },
   // the robot's water
   { t: 92.01, pos: [PX - 1.9, 1.15, PZ + 3.0], look: [PX + 0.2, 0.55, PZ - 0.3], fov: 40, cut: true },
   { t: 104, pos: [PX - 1.7, 1.1, PZ + 2.7], look: [PX + 0.2, 0.55, PZ - 0.3], fov: 36 },
@@ -290,8 +295,8 @@ export const CAMERA: CameraKey[] = [
   { t: 138, pos: [PX - 1.7, 0.72, PZ - 1.4], look: [PX + 0.3, 0.34, PZ + 0.1], fov: 36 },
 
   // her water
-  { t: 200, pos: [PX - 0.15, 1.05, PZ + 1.65], look: [PX - 0.05, 0.4, PZ - 0.2], fov: 40, cut: true },
-  { t: 210, pos: [PX - 0.15, 1.0, PZ + 1.55], look: [PX - 0.05, 0.4, PZ - 0.2], fov: 36 },
+  { t: 200, pos: [PX - 0.95, 1.3, PZ + 1.9], look: [PX - 0.2, 0.7, PZ - 0.1], fov: 40, cut: true },
+  { t: 210, pos: [PX - 0.9, 1.27, PZ + 1.8], look: [PX - 0.2, 0.7, PZ - 0.1], fov: 37 },
   // the walk home together
   { t: 210.01, pos: [-4.5, 1.1, -34], look: [-2.4, 0.9, -22], fov: 34, cut: true },
   { t: 222, pos: [-4, 1.0, -35], look: [-1.6, 0.9, -30], fov: 40 },

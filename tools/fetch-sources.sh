@@ -61,8 +61,6 @@ raw "$OBJ/000-095/87cbb2ec7a994c2a9e7bd7a62f1f7ff3.glb" .sources/props/car-wreck
 raw "$OBJ/000-045/83bcb308c4434646946b7ed08c154f3c.glb" .sources/props/rusted-car.glb
 # "Canteen" by Multipainkiller_Studio
 raw "$OBJ/000-096/af1878eba1a94ef3ae44d67d43fb6f3e.glb" .sources/props/canteen.glb
-# "Colorful Mango" by DigitalSouls
-raw "$OBJ/000-090/1c5abb0dd9424a829ea1e16f6a07fc7a.glb" .sources/props/mango.glb
 # "Redbud Tree Seedling Week 8" by ryannsoup
 raw "$OBJ/000-041/c926cea98b1a461c95232fccd0c62133.glb" .sources/props/seedling.glb
 # "African Makehuman Character with PBR Textures" by mertbbicak (CC BY 4.0), rigged by tools/skin-transfer.mjs

@@ -133,11 +133,6 @@
       "textureSize": 512
     },
     {
-      "src": "../.sources/props/mango.glb",
-      "out": "../public/assets/props/mango.glb",
-      "textureSize": 512
-    },
-    {
       "src": "../.sources/props/seedling.glb",
       "out": "../public/assets/props/seedling.glb",
       "drop": "^Object_[23]$",

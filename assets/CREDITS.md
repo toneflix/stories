@@ -39,7 +39,6 @@ Everything here is free to use commercially. The prepared files live in `public/
 | "Car Wreck Low-Poly" | [vinrax](https://sketchfab.com/3d-models/87cbb2ec7a994c2a9e7bd7a62f1f7ff3) | CC BY 4.0 | A wreck on the plain in Seed Vault (`props/car-wreck.glb`) |
 | "Rusted alfa romeo old car" | [mimekiru](https://sketchfab.com/3d-models/83bcb308c4434646946b7ed08c154f3c) | CC BY 4.0 | A wreck on the plain in Seed Vault (`props/rusted-car.glb`) |
 | "Canteen" | [Multipainkiller_Studio](https://sketchfab.com/3d-models/af1878eba1a94ef3ae44d67d43fb6f3e) | CC BY 4.0 | Her canteen in Seed Vault (`props/canteen.glb`) |
-| "Colorful Mango" | [DigitalSouls](https://sketchfab.com/3d-models/1c5abb0dd9424a829ea1e16f6a07fc7a) | CC BY 4.0 | The mango seed in Seed Vault (`props/mango.glb`) |
 | "Redbud Tree Seedling Week 8" | [ryannsoup](https://sketchfab.com/3d-models/c926cea98b1a461c95232fccd0c62133) | CC BY 4.0 | The seedling in Seed Vault, sprouting and grown (`props/seedling.glb`, pot removed) |
 | AmbientCG texture Ground031 | [ambientcg.com](https://ambientcg.com), via the [nyuuzyou/ambientcg](https://huggingface.co/datasets/nyuuzyou/ambientcg) mirror | CC0 1.0 | Cracked earth on the dust plain (`textures/ground031/`) |
 
