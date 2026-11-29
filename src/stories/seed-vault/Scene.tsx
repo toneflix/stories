@@ -160,7 +160,7 @@ function Plot() {
       p.placed = true;
       p.hole.position.set(PX, y + 0.012, PZ);
       p.lip.position.set(PX, y + 0.0, PZ);
-      p.spoil.position.set(PX - 0.3, y - 0.02, PZ - 0.1);
+      p.spoil.position.set(PX - 0.27, y - 0.02, PZ - 0.1);
       p.mound.position.set(PX, y - 0.01, PZ);
       p.wet.position.set(PX + 0.03, y + 0.015, PZ);
       p.shoot.position.set(PX, y - 0.01, PZ);
@@ -212,6 +212,31 @@ const GIRL = {
 
 const STRIDE_SAMPLES = [-0.22, -0.11, 0, 0.11, 0.22];
 
+/** How far she is down on one knee at the hole: down as she arrives, up when the seed is covered. */
+const KNEEL_AT = (t: number) => Math.min(smoothstep(70.0, 71.2, t), 1 - smoothstep(82.1, 83.3, t));
+
+/**
+ * Lowers her onto her right knee (`k` 0..1): the right shin flat on the ground behind her,
+ * the left foot planted ahead with that knee up, her hips over the kneeling knee.
+ */
+function kneel(her: Character, k: number, ground: number) {
+  if (k <= 0) return;
+  const face = her.root.rotation.y, fwd = new THREE.Vector3(Math.sin(face), 0, Math.cos(face)), side = new THREE.Vector3(fwd.z, 0, -fwd.x);
+  const pos = (n: string) => her.bone(n).getWorldPosition(new THREE.Vector3());
+  const thigh = pos('Bip01_L_Thigh').distanceTo(pos('Bip01_L_Calf')), shin = pos('Bip01_L_Calf').distanceTo(pos('Bip01_L_Foot'));
+  const hipY = pos('Bip01_L_Thigh').y;
+  her.root.position.y -= (hipY - (ground + thigh * 0.95 + 0.04)) * k;
+  her.root.updateMatrixWorld(true);
+  for (const [s, sgn] of [['L', 1], ['R', -1]] as const) {
+    const hip = pos(`Bip01_${s}_Thigh`), foot = pos(`Bip01_${s}_Foot`);
+    const at = new THREE.Vector3(hip.x, ground, hip.z);
+    // right: knee on the ground under the hip, the foot behind it; left: foot ahead, knee up
+    const target = s === 'R' ? at.clone().addScaledVector(fwd, -shin * 0.95).setY(ground + 0.07) : at.clone().addScaledVector(fwd, thigh * 0.95).addScaledVector(side, sgn * 0.04).setY(ground + 0.08);
+    const pole = s === 'R' ? at.clone().addScaledVector(fwd, 0.6).setY(ground - 0.3) : hip.clone().addScaledVector(fwd, 0.6).setY(hip.y + 0.4);
+    solveTwoBone(her.bone(`Bip01_${s}_Thigh`), her.bone(`Bip01_${s}_Calf`), her.bone(`Bip01_${s}_Foot`), foot.lerp(target, k), pole, 1);
+  }
+}
+
 /** Puts each foot on the ground under it, lowering her hips when a foot must reach down. */
 function plantFeet(her: Character) {
   const legs = (['L', 'R'] as const).map((s) => {
@@ -254,27 +279,22 @@ function clothGeometry() {
 type K4 = Key<number[]>;
 const H = HANDS;
 /** Hand targets near the hole, as [dx, dy, dz, weight] from the hole and the ground there. */
-const HOLE = [0, 0.05, 0], NEAR = [-0.02, 0.05, -0.13], LIFT = [-0.15, 0.2, -0.15], SPOIL = [-0.3, 0.09, -0.12], ABOVE = [-0.08, 0.16, 0.02];
-const BRACE = [0.2, 0.05, -0.02], CLOTH_AT = [0.3, 0.03, -0.12];
-/** Her right hand: scoops from the hole onto the heap, then pushes the heap back in. */
+// She kneels on her right knee just south of the hole, her left forearm on her raised left knee,
+// and works it with her right hand.
+const HOLE = [0, 0.05, -0.03], NEAR = [-0.04, 0.05, -0.12], LIFT = [-0.14, 0.2, -0.12], SPOIL = [-0.26, 0.09, -0.1], ABOVE = [-0.05, 0.16, -0.02];
+const CLOTH_AT = [-0.32, 0.03, -0.38];
+/** Her right hand: scoops from the hole onto the heap, takes the seed from the cloth and lets it go in the hole, pushes the heap back. */
 const RIGHT = new Track<number[]>([
   { t: H.dig - 0.3, v: [...LIFT, 0] },
   ...Array.from({ length: H.scoops }, (_, c): K4[] => {
     const t0 = H.dig + c * H.scoop;
     return [{ t: t0, v: [...HOLE, 1] }, { t: t0 + 0.45, v: [...NEAR, 1] }, { t: t0 + 0.75, v: [...LIFT, 1] }, { t: t0 + 1.0, v: [...SPOIL, 1] }, { t: t0 + 1.2, v: [...ABOVE, 1] }];
   }).flat(),
-  { t: H.dig + H.scoops * H.scoop + 0.3, v: [...ABOVE, 0] },
-  { t: H.sweep - 0.25, v: [-0.27, 0.07, -0.08, 0] }, { t: H.sweep, v: [-0.27, 0.07, -0.08, 1] },
-  { t: H.sweep + 0.6, v: [-0.04, 0.06, 0, 1] }, { t: H.sweep + 0.9, v: [-0.25, 0.08, -0.06, 1] }, { t: H.sweep + 1.5, v: [-0.04, 0.06, 0, 1] },
-  { t: H.swept, v: [-0.06, 0.14, -0.08, 1] }, { t: H.swept + 0.3, v: [-0.06, 0.14, -0.08, 0] },
-]);
-/** Her left hand: braced on the ground, then the seed from the cloth into the hole, then the soil. */
-const LEFT = new Track<number[]>([
-  { t: H.dig - 0.2, v: [...BRACE, 0] }, { t: H.dig + 0.2, v: [...BRACE, 1] }, { t: H.seedReach, v: [...BRACE, 1] },
+  { t: H.seedReach, v: [...ABOVE, 1] },
   { t: H.seedGrab - 0.15, v: [CLOTH_AT[0], 0.06, CLOTH_AT[2], 1] }, { t: H.seedGrab, v: [CLOTH_AT[0], 0.06, CLOTH_AT[2], 1] },
-  { t: H.seedOver, v: [0, 0.2, -0.02, 1] }, { t: H.seedDrop, v: [0, 0.07, 0, 1] }, { t: H.seedDrop + 0.4, v: [0.12, 0.16, -0.1, 1] },
-  { t: H.sweep, v: [0.25, 0.07, 0.03, 1] }, { t: H.sweep + 0.6, v: [0.04, 0.06, 0.01, 1] }, { t: H.sweep + 0.9, v: [0.25, 0.08, 0.05, 1] },
-  { t: H.sweep + 1.5, v: [0.04, 0.06, 0.01, 1] }, { t: H.swept, v: [0.08, 0.14, -0.08, 1] }, { t: H.swept + 0.3, v: [0.08, 0.14, -0.08, 0] },
+  { t: H.seedOver, v: [0, 0.2, -0.02, 1] }, { t: H.seedDrop, v: [0, 0.07, 0, 1] }, { t: H.seedDrop + 0.4, v: [-0.1, 0.16, -0.1, 1] },
+  { t: H.sweep, v: [-0.26, 0.07, -0.1, 1] }, { t: H.sweep + 0.6, v: [-0.03, 0.06, 0, 1] }, { t: H.sweep + 0.9, v: [-0.24, 0.08, -0.04, 1] },
+  { t: H.sweep + 1.5, v: [-0.03, 0.06, 0, 1] }, { t: H.swept, v: [-0.06, 0.14, -0.1, 1] }, { t: H.swept + 0.3, v: [-0.06, 0.14, -0.1, 0] },
 ]);
 const fromHole = (v: number[], out: THREE.Vector3) => out.set(PX + v[0], plotY() + v[1], PZ + v[2]);
 const ease = (a: number, b: number, t: number) => smoothstep(a, b, t);
@@ -341,10 +361,11 @@ function Girl({ robot }: { robot: RobotModel }) {
     her.root.visible = !(t >= 126 && t < 138);
     her.root.updateMatrixWorld(true);
     plantFeet(her);
+    kneel(her, KNEEL_AT(t), groundAt(p[0], p[2]));
 
     const fwd = new THREE.Vector3(fx, 0, fz), side = new THREE.Vector3(fz, 0, -fx), up = new THREE.Vector3(0, 1, 0);
     // she leans in over the hole while she works it
-    const lean = Math.min(smoothstep(H.dig - 0.6, H.dig, t), 1 - smoothstep(H.swept, H.swept + 0.6, t)) * 0.5
+    const lean = Math.min(smoothstep(H.dig - 0.6, H.dig, t), 1 - smoothstep(H.swept, H.swept + 0.6, t)) * 1.35
       + (canIs(t) === 'deck' ? 0 : Math.min(t >= HER_WATER.from - 0.1 ? 1 : smoothstep(H.canOver - 0.4, H.canOver, t), 1 - smoothstep(canDown(t) + 0.7, canDown(t) + 1.2, t)) * 0.12);
     for (const b of ['Bip01_Spine1', 'Bip01_Spine2']) bendWorld(her.bone(b), side, lean / 2);
 
@@ -393,9 +414,13 @@ function Girl({ robot }: { robot: RobotModel }) {
     }
 
     // digging, the seed and the soil
-    const r = RIGHT.sample(t), l = LEFT.sample(t);
+    const r = RIGHT.sample(t);
+    // kneeling: her left hand rests on her raised knee; her right rests there too when it is not working
+    const rest = KNEEL_AT(t) * (t > H.bundleDown + 0.9 ? 1 : 0);
+    const knee = her.bone('Bip01_L_Calf').getWorldPosition(new THREE.Vector3()).addScaledVector(up, 0.05);
+    if (rest > 0) reach('l', knee.clone().addScaledVector(fwd, 0.02), rest);
+    if (rest > 0 && r[3] < 1) reach('r', knee.clone().addScaledVector(side, -0.08).addScaledVector(fwd, 0.04), rest * (1 - r[3]));
     if (r[3] > 0) reach('r', fromHole(r, new THREE.Vector3()), r[3]);
-    if (l[3] > 0) reach('l', fromHole(l, new THREE.Vector3()), l[3]);
     const seed = SEED.obj;
     if (seed) {
       seed.rotation.set(0, face, 0);
@@ -405,10 +430,10 @@ function Girl({ robot }: { robot: RobotModel }) {
         seed.position.copy(bits.cloth.position).setY(bits.cloth.position.y + 0.014);
       } else if (t < H.seedDrop) {
         seed.visible = true;
-        palm('L', seed.position).y -= 0.03;
+        palm('R', seed.position).y -= 0.03;
       } else {
         // let go just over the hole, it drops in and lies there until the soil covers it
-        seed.visible = s.soil < 0.5 && t < 199;
+        seed.visible = s.soil < 0.15 && t < 199;
         const fall = smoothstep(H.seedDrop, H.seedDrop + 0.15, t);
         seed.position.set(PX, y + 0.05 - fall * 0.02, PZ);
       }
@@ -421,11 +446,11 @@ function Girl({ robot }: { robot: RobotModel }) {
     const qDeck = v.q.setFromEuler(new THREE.Euler(robot.root.rotation.x, ROBOT.at(t).face + Math.PI / 2, robot.root.rotation.z, 'YXZ'));
     // tipped by rolling it over towards her middle: the spout goes over the hole, the body swings out to her right
     const qHand = v.q2.setFromEuler(new THREE.Euler(canTilt(t), face + Math.PI / 2, 0, 'YXZ'));
-    const setAt = new THREE.Vector3(PX - 0.5, y, PZ - 0.45);
+    const setAt = new THREE.Vector3(PX - 0.35, y, PZ - 0.6);
     const handleOnDeck = deckAt.clone().add(GRIP.clone().applyQuaternion(qDeck));
     const handleSet = setAt.clone().add(GRIP);
     const atSide = shoulderR.clone().addScaledVector(side, -0.1).addScaledVector(fwd, 0.06).addScaledVector(up, -0.5);
-    const overHole = new THREE.Vector3(PX - 0.12, y + 0.52, PZ - 0.02);
+    const overHole = new THREE.Vector3(PX + 0.02, y + 0.52, PZ - 0.02);
     const late = t >= HER_WATER.from - 0.1;
     let target: THREE.Vector3 | null = null, w = 0;
     if (!late && t >= H.canReach && t < H.canLift) { target = handleOnDeck; w = smoothstep(H.canReach, H.canLift - 0.1, t); }
@@ -460,7 +485,7 @@ function Girl({ robot }: { robot: RobotModel }) {
     const hip = her.bone('pelvis').getWorldPosition(new THREE.Vector3());
     const onHip = hip.clone().addScaledVector(side, -0.16).addScaledVector(fwd, 0.02).setY(hip.y - 0.18);
     const c0 = H.canteen;
-    const overC = new THREE.Vector3(PX - 0.08, y + 0.32, PZ - 0.02);
+    const overC = new THREE.Vector3(PX + 0.02, y + 0.32, PZ - 0.04);
     let cw = 0, ct: THREE.Vector3 | null = null;
     if (t >= c0 && t < c0 + 0.6) { ct = onHip.clone().add(CGRIP); cw = smoothstep(c0, c0 + 0.5, t); }
     else if (t >= c0 + 0.6 && t < c0 + 1.3) { ct = onHip.clone().add(CGRIP).lerp(overC, ease(c0 + 0.6, c0 + 1.3, t)); cw = 1; }

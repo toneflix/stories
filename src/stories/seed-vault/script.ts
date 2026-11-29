@@ -130,11 +130,11 @@ export const FACE = { north: 0, south: Math.PI, west: -Math.PI / 2, east: Math.P
 const [PX, PZ] = PLOT;
 
 /** Where she crouches at the hole, facing it. */
-export const KNEEL = fl(PX - 0.05, PZ - 0.22);
+export const KNEEL = fl(PX + 0.17, PZ - 0.22);
 /** Where the robot parks beside the plot, and where it rolls to drain itself over the seed. */
-const PARK = fl(PX + 1.0, PZ + 0.05), OVER = fl(PX + 0.72, PZ + 0.15);
+const PARK = fl(PX + 1.2, PZ + 0.05), OVER = fl(PX + 0.72, PZ + 0.3);
 /** Her path round the robot's south side to its back, where the can rides. */
-const ROUND = fl(PX + 0.9, PZ - 0.85), BACK = fl(PX + 1.9, PZ + 0.32);
+const ROUND = fl(PX + 1.1, PZ - 0.85), BACK = fl(PX + 2.0, PZ + 0.32);
 
 /** Her moves. The plain runs north from the dead tree to the vault; she walks it without stopping. */
 export const HER = new Ways([
@@ -168,7 +168,7 @@ export const HER = new Ways([
   // the rain: she waits against the vault wall, steps out into the rain, then stays by the robot
   { t: 300, p: KNEEL, face: FACE.north },
   { t: 303.2, p: KNEEL, face: FACE.north },
-  { t: 304.5, p: fl(PX, PZ + 0.85) },
+  { t: 304.5, p: fl(PX - 0.4, PZ + 0.85) },
   { t: 305.9, p: fl(PX + 1.4, PZ + 0.9), face: FACE.west },
   { t: 314.1, p: fl(PX + 1.4, PZ + 0.9), face: FACE.west },
   { t: 315.3, p: fl(PX + 0.25, PZ + 1.0), face: FACE.west },
@@ -179,9 +179,7 @@ export const HER = new Ways([
 
 export const HER_CLIPS = new ClipTrack([
   { clip: 'Walk_Loop', at: 0 },
-  { clip: 'Crouch_In', at: 70, fade: 0.3 },
-  { clip: 'Crouch_Idle_Loop', at: 71.3, fade: 0.5 },
-  { clip: 'Crouch_Out', at: 82.1, fade: 0.3 },
+  { clip: 'Idle_Loop', at: 69.7, fade: 0.4 },
   { clip: 'Walk_Loop', at: 83.6, fade: 0.4 },
   { clip: 'Idle_Loop', at: 85.9, fade: 0.4 },
   { clip: 'Walk_Loop', at: 87.0, fade: 0.4 },
@@ -265,11 +263,11 @@ export const CAMERA: CameraKey[] = [
   { t: 62.01, pos: [-9, 1.5, 12], look: [1, 3, 32], fov: 46, cut: true },
   { t: 70, pos: [-10, 1.6, 18], look: [PX, 0.6, PZ], fov: 40 },
   // digging, a three-quarter view from her right, the heap growing on the near side
-  { t: 70.01, pos: [PX - 0.9, 1.45, PZ + 1.5], look: [PX - 0.05, 0.3, PZ - 0.15], fov: 40, cut: true },
-  { t: 77.6, pos: [PX - 0.85, 1.4, PZ + 1.4], look: [PX - 0.05, 0.28, PZ - 0.15], fov: 37 },
+  { t: 70.01, pos: [PX - 0.75, 1.05, PZ + 1.3], look: [PX + 0.1, 0.45, PZ - 0.2], fov: 40, cut: true },
+  { t: 77.6, pos: [PX - 0.72, 1.02, PZ + 1.24], look: [PX + 0.1, 0.43, PZ - 0.2], fov: 37 },
   // the seed from the cloth to the hole
-  { t: 77.61, pos: [PX - 1.3, 1.15, PZ + 1.0], look: [PX + 0.1, 0.3, PZ - 0.15], fov: 40, cut: true },
-  { t: 79.45, pos: [PX - 1.25, 1.12, PZ + 0.95], look: [PX + 0.1, 0.3, PZ - 0.15], fov: 38 },
+  { t: 77.61, pos: [PX - 0.7, 0.85, PZ + 0.8], look: [PX + 0.0, 0.3, PZ - 0.25], fov: 40, cut: true },
+  { t: 79.45, pos: [PX - 0.67, 0.83, PZ + 0.76], look: [PX + 0.0, 0.3, PZ - 0.25], fov: 38 },
   // the seed lying in the hole
   { t: 79.46, pos: [PX + 0.15, 0.75, PZ + 0.75], look: [PX, 0.15, PZ - 0.02], fov: 34, cut: true },
   { t: 80.5, pos: [PX + 0.14, 0.72, PZ + 0.7], look: [PX, 0.15, PZ - 0.02], fov: 32 },
