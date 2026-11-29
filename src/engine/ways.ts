@@ -4,6 +4,9 @@ type V3 = [number, number, number];
 /** Be at `p` at time `t`. `face` (radians about +y, 0 = +z) turns them to face that way. */
 export interface Way { t: number; p: V3; face?: number }
 
+/** Seconds a character takes to turn to a new heading. */
+const TURN = 0.8;
+
 const turn = (a: number, b: number, k: number) => { const d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + d * k; };
 
 export class Ways {
@@ -30,15 +33,24 @@ export class Ways {
   at(t: number): { p: V3; face: number; moving: boolean } {
     const w = this.ways;
     if (w.length === 1 || t <= w[0].t) return { p: w[0].p, face: w[0].face ?? 0, moving: false };
-    const { k, a, b } = this.seg(t);
+    const { i, k, a, b } = this.seg(t);
     const p = a.p.map((x, j) => x + (b.p[j] - x) * k) as V3;
     const dx = b.p[0] - a.p[0], dz = b.p[2] - a.p[2];
     const moving = Math.hypot(dx, dz) > 0.05 && k < 1 && b.t - a.t > 0.05;
     const walk = Math.atan2(dx, dz);
-    let face = moving ? turn(a.face ?? walk, walk, Math.min(1, k / 0.2)) : (b.face ?? a.face ?? walk);
-    if (moving && b.face !== undefined) face = turn(walk, b.face, Math.max(0, (k - 0.6) / 0.4));
-    if (!moving && a.face !== undefined && b.face !== undefined) face = turn(a.face, b.face, Math.min(1, k * 3));
+    // turns take TURN seconds whatever the length of the walk, so a long walk never crabs sideways
+    const into = Math.min(1, (t - a.t) / TURN), outOf = Math.max(0, 1 - (b.t - t) / TURN);
+    let face = moving ? turn(a.face ?? this.heading(i) ?? walk, walk, into) : (b.face ?? a.face ?? walk);
+    if (moving && b.face !== undefined) face = turn(face, b.face, outOf);
+    if (!moving && a.face !== undefined && b.face !== undefined) face = turn(a.face, b.face, into);
     return { p, face, moving };
+  }
+  /** The way she was heading as she reached waypoint i, if she walked there: corners ease round instead of snapping. */
+  private heading(i: number) {
+    const a = this.ways[i - 1], b = this.ways[i];
+    if (!a || b.t - a.t < 0.05) return undefined;
+    const dx = b.p[0] - a.p[0], dz = b.p[2] - a.p[2];
+    return Math.hypot(dx, dz) > 0.05 ? Math.atan2(dx, dz) : undefined;
   }
   /** Metres walked by time t. */
   walked(t: number) {
