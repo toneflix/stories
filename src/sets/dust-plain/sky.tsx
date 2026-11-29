@@ -20,6 +20,8 @@ export interface Weather {
 }
 
 const DUST_FOG = new THREE.Color('#a8855c'), CLEAR_FOG = new THREE.Color('#d9c3a5'), CLOUD_FOG = new THREE.Color('#7c7f86');
+/** The standing haze over the plain: its colour, brightness against the lit ground, and least thickness. */
+const HAZE = new THREE.Color('#cdb495'), HAZE_LIGHT = 1.0, HAZE_FLOOR = 0.55;
 const DUST_SUN = new THREE.Color('#ffb070'), LOW_SUN = new THREE.Color('#ffc58c'), HIGH_SUN = new THREE.Color('#fff2de');
 
 /**
@@ -87,8 +89,9 @@ export function PlainSky({ at, follow }: { at: (t: number) => Weather; follow: (
       scene.environment = st.env.texture;
     }
     const vm = veil.material as THREE.ShaderMaterial;
-    vm.uniforms.uColor.value.copy(DUST_FOG).lerp(CLOUD_FOG, w.cloud > w.dust ? 1 : 0).multiplyScalar(0.6 - w.cloud * 0.25);
-    vm.uniforms.uAmount.value = Math.min(1, w.dust * 1.15 + w.cloud * 0.85);
+    // even on a clear day the air over the plain holds dust: a pale warm haze, never a deep blue
+    vm.uniforms.uColor.value.copy(HAZE).lerp(DUST_FOG, Math.min(1, w.dust * 1.5)).lerp(CLOUD_FOG, w.cloud).multiplyScalar(HAZE_LIGHT * (1 - w.cloud * 0.35) * (1 - w.dust * 0.4));
+    vm.uniforms.uAmount.value = Math.min(1, HAZE_FLOOR + w.dust * 1.15 + w.cloud * 0.85);
     const fog = scene.fog as THREE.FogExp2;
     fog.color.copy(CLEAR_FOG).lerp(DUST_FOG, w.dust).lerp(CLOUD_FOG, w.cloud * (1 - w.dust)).multiplyScalar(1 - w.cloud * 0.35);
     fog.density = 0.0035 + w.dust ** 1.5 * 0.075 + w.cloud * 0.004;
