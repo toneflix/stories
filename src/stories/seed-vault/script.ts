@@ -130,7 +130,7 @@ export const FACE = { north: 0, south: Math.PI, west: -Math.PI / 2, east: Math.P
 const [PX, PZ] = PLOT;
 
 /** Where she crouches at the hole, facing it. */
-export const KNEEL = fl(PX + 0.17, PZ - 0.22);
+export const KNEEL = fl(PX + 0.19, PZ - 0.15);
 /** Where the robot parks beside the plot, and where it rolls to drain itself over the seed. */
 const PARK = fl(PX + 1.2, PZ + 0.05), OVER = fl(PX + 0.72, PZ + 0.3);
 /** Her path round the robot's south side to its back, where the can rides. */

@@ -219,14 +219,19 @@ const KNEEL_AT = (t: number) => Math.min(smoothstep(70.0, 71.2, t), 1 - smoothst
  * Lowers her onto her right knee (`k` 0..1): the right shin flat on the ground behind her,
  * the left foot planted ahead with that knee up, her hips over the kneeling knee.
  */
-function kneel(her: Character, k: number, ground: number) {
+function kneel(her: Character, k: number, ground: number, reachFor: THREE.Vector3 | null) {
   if (k <= 0) return;
   const face = her.root.rotation.y, fwd = new THREE.Vector3(Math.sin(face), 0, Math.cos(face)), side = new THREE.Vector3(fwd.z, 0, -fwd.x);
   const pos = (n: string) => her.bone(n).getWorldPosition(new THREE.Vector3());
   const thigh = pos('Bip01_L_Thigh').distanceTo(pos('Bip01_L_Calf')), shin = pos('Bip01_L_Calf').distanceTo(pos('Bip01_L_Foot'));
   const hipY = pos('Bip01_L_Thigh').y;
-  her.root.position.y -= (hipY - (ground + thigh * 0.95 + 0.04)) * k;
+  her.root.position.y -= (hipY - (ground + thigh * 0.78 + 0.04)) * k;
   her.root.updateMatrixWorld(true);
+  // she bends forward from the hips, further while her right hand works the ground, until it can reach
+  const spine = her.bone('Bip01_Spine');
+  bendWorld(spine, side, 0.35 * k);
+  const arm = pos('Bip01_R_UpperArm').distanceTo(pos('Bip01_R_Forearm')) + pos('Bip01_R_Forearm').distanceTo(pos('Bip01_R_Hand'));
+  for (let i = 0; reachFor && i < 20 && pos('Bip01_R_UpperArm').distanceTo(reachFor) > arm * 0.97; i++) bendWorld(spine, side, 0.05 * k);
   for (const [s, sgn] of [['L', 1], ['R', -1]] as const) {
     const hip = pos(`Bip01_${s}_Thigh`), foot = pos(`Bip01_${s}_Foot`);
     const at = new THREE.Vector3(hip.x, ground, hip.z);
@@ -361,11 +366,12 @@ function Girl({ robot }: { robot: RobotModel }) {
     her.root.visible = !(t >= 126 && t < 138);
     her.root.updateMatrixWorld(true);
     plantFeet(her);
-    kneel(her, KNEEL_AT(t), groundAt(p[0], p[2]));
+    const work = RIGHT.sample(t);
+    kneel(her, KNEEL_AT(t), groundAt(p[0], p[2]), work[3] > 0 ? fromHole(work, new THREE.Vector3()) : null);
 
     const fwd = new THREE.Vector3(fx, 0, fz), side = new THREE.Vector3(fz, 0, -fx), up = new THREE.Vector3(0, 1, 0);
     // she leans in over the hole while she works it
-    const lean = Math.min(smoothstep(H.dig - 0.6, H.dig, t), 1 - smoothstep(H.swept, H.swept + 0.6, t)) * 1.35
+    const lean = Math.min(smoothstep(H.dig - 0.6, H.dig, t), 1 - smoothstep(H.swept, H.swept + 0.6, t)) * 0.25
       + (canIs(t) === 'deck' ? 0 : Math.min(t >= HER_WATER.from - 0.1 ? 1 : smoothstep(H.canOver - 0.4, H.canOver, t), 1 - smoothstep(canDown(t) + 0.7, canDown(t) + 1.2, t)) * 0.12);
     for (const b of ['Bip01_Spine1', 'Bip01_Spine2']) bendWorld(her.bone(b), side, lean / 2);
 
