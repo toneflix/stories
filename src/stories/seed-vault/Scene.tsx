@@ -408,8 +408,8 @@ function Girl({ robot }: { robot: RobotModel }) {
     const palm = (k: 'R' | 'L', out: THREE.Vector3) =>
       her.bone(`hand_${k.toLowerCase()}`).getWorldPosition(out).lerp(her.bone(`Bip01_${k}_Finger2`).getWorldPosition(new THREE.Vector3()), 0.6);
 
-    // the bundle: carried at her chest in both hands all the way, then set down beside the hole
-    const chest = shoulderR.clone().addScaledVector(side, 0.11).addScaledVector(fwd, 0.26).setY(shoulderR.y - 0.28);
+    // the bundle: cradled in her right hand in front of her, then set down beside the hole
+    const chest = shoulderR.clone().addScaledVector(side, 0.06).addScaledVector(fwd, 0.22).setY(shoulderR.y - 0.17);
     const ground = fromHole(CLOTH_AT, new THREE.Vector3());
     const setting = smoothstep(H.bundleDown, H.bundleDown + 0.8, t);
     const onGround = t >= H.bundleDown && t < 126 || t >= HER_WATER.from - 0.1 && t < 222 || t >= RAIN.from - 0.1;
@@ -418,9 +418,7 @@ function Girl({ robot }: { robot: RobotModel }) {
     bits.cloth.rotation.set(0, face, 0);
     bits.cloth.morphTargetInfluences![0] = t < H.bundleDown ? 0 : smoothstep(H.bundleDown + 0.5, H.bundleDown + 0.8, t);
     const carry = t < H.bundleDown + 0.8 ? 1 : 1 - smoothstep(H.bundleDown + 0.8, H.bundleDown + 1.0, t);
-    if (carry > 0) for (const [k, sgn] of [['r', -1], ['l', 1]] as const) {
-      reach(k, bits.cloth.position.clone().addScaledVector(side, sgn * 0.07).setY(bits.cloth.position.y - 0.04), carry);
-    }
+    if (carry > 0) reach('r', bits.cloth.position.clone().setY(bits.cloth.position.y - 0.04), carry);
 
     // digging, the seed and the soil
     const r = RIGHT.sample(t);
