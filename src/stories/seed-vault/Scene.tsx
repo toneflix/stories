@@ -108,9 +108,9 @@ function Robot({ robot }: { robot: RobotModel }) {
 /** Shared between the plot and her hands: the seed and the bundle it is wrapped in. */
 const SEED = { obj: null as THREE.Object3D | null };
 
-/** The hole, its spoil, the wet patch; the sprout in the other endings and the grown seedling in the original. */
+/** The hole, its spoil, the wet patch; the sprout in the other endings and the grown mango tree in the original. */
 function Plot() {
-  const [seedling] = useGLTF(['seedling'].map((n) => asset(`props/${n}.glb`)));
+  const [seedling, mango] = useGLTF(['seedling', 'mango-tree'].map((n) => asset(`props/${n}.glb`)));
   const p = useMemo(() => {
     const soilMat = surface(new THREE.MeshStandardMaterial({ color: '#8a6a4c', roughness: 1 }), 'ground031', { size: 0.8, detail: 0.8, relief: 0.8 });
     // the hole: dark at the bottom, lighter up its sides, with a lip of loose soil round it
@@ -149,9 +149,12 @@ function Plot() {
       o.rotation.y = 2.2;
       return o;
     };
-    const shoot = plant(0.24), young = plant(0.42);
-    return { hole, lip, spoil, mound, wet, seed, shoot, young, placed: false };
-  }, [seedling]);
+    const shoot = plant(0.24);
+    // years later: a young mango tree, taller than her
+    const tree = fitProp(mango.scene, 4.6);
+    tree.rotation.y = 0.6;
+    return { hole, lip, spoil, mound, wet, seed, shoot, tree, placed: false };
+  }, [seedling, mango]);
   SEED.obj = p.seed;
   useStoryFrame(({ t }) => {
     const s = S.at(t), y = plotY();
@@ -164,7 +167,7 @@ function Plot() {
       p.mound.position.set(PX, y - 0.01, PZ);
       p.wet.position.set(PX + 0.03, y + 0.015, PZ);
       p.shoot.position.set(PX, y - 0.01, PZ);
-      p.young.position.set(PX, y - 0.02, PZ);
+      p.tree.position.set(PX, y - 0.05, PZ);
     }
     // the hole widens with each scoop; the spoil heap grows beside it and goes back in
     p.hole.visible = s.dug > 0.03 && s.soil < 0.25 && t < 199;
@@ -174,17 +177,17 @@ function Plot() {
     p.spoil.visible = s.dug > 0.03 && s.soil < 0.98;
     const heap = Math.min(1, s.dug) * (1 - s.soil);
     p.spoil.scale.set(0.4 + 0.6 * heap, 0.35 * heap + 0.02, 0.8 * (0.4 + 0.6 * heap));
-    p.mound.visible = s.soil > 0.02;
+    p.mound.visible = s.soil > 0.02 && s.tree < 0.5;
     p.mound.scale.set(0.8 + 0.2 * s.soil, 0.06 + 0.2 * s.soil, 0.8 + 0.2 * s.soil);
     (p.wet.material as THREE.MeshStandardMaterial).opacity = Math.min(0.85, s.wet * 0.85);
     p.wet.visible = s.wet > 0.01 && s.tree < 0.5;
     p.shoot.visible = s.sprout > 0.5;
-    p.young.visible = s.tree > 0.5;
+    p.tree.visible = s.tree > 0.5;
   });
   return (
     <>
       <primitive object={p.hole} /><primitive object={p.lip} /><primitive object={p.spoil} /><primitive object={p.mound} />
-      <primitive object={p.wet} /><primitive object={p.seed} /><primitive object={p.shoot} /><primitive object={p.young} />
+      <primitive object={p.wet} /><primitive object={p.seed} /><primitive object={p.shoot} /><primitive object={p.tree} />
     </>
   );
 }

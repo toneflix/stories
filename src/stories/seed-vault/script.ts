@@ -102,7 +102,7 @@ export const S = beats({
   tl.fromTo(s, { headYaw: 0 }, { headYaw: 0.8, duration: 0.8 }, 99.0).fromTo(s, { headYaw: 0.8 }, { headYaw: 0.15, duration: 1.6 }, 102.4);
   tl.fromTo(s, { lamp: 0 }, { lamp: 0.6, duration: 0.3 }, 104.5).fromTo(s, { lamp: 0.6 }, { lamp: 0, duration: 3.5, ease: 'power2.in' }, 106.0);
   tl.fromTo(s, { headTilt: 0.8 }, { headTilt: 0.35, duration: 3.5 }, 106.0);
-  // later: the seedling, grown a little
+  // years later: the mango tree, grown
   tl.fromTo(s, { age: 0 }, { age: 1, duration: 0.01 }, 126.0).fromTo(s, { tree: 0 }, { tree: 1, duration: 0.01 }, 126.0);
   tl.fromTo(s, { headTilt: 0.35 }, { headTilt: 0.2, duration: 0.01 }, 126.0);
 
@@ -289,8 +289,8 @@ export const CAMERA: CameraKey[] = [
   { t: 113.01, pos: [PX + 1.8, 1.4, PZ + 4.2], look: [PX - 1, 0.8, PZ - 4], fov: 38, cut: true },
   { t: 126, pos: [PX + 1.7, 1.5, PZ + 4.0], look: [PX - 2.5, 0.8, PZ - 10], fov: 30 },
   // later: the young tree, the robot still beside it
-  { t: 126.01, pos: [PX - 1.9, 0.75, PZ - 1.6], look: [PX + 0.3, 0.32, PZ + 0.1], fov: 40, cut: true },
-  { t: 138, pos: [PX - 1.7, 0.72, PZ - 1.4], look: [PX + 0.3, 0.34, PZ + 0.1], fov: 36 },
+  { t: 126.01, pos: [PX - 6.4, 1.3, PZ - 6.8], look: [PX + 0.4, 2.3, PZ], fov: 46, cut: true },
+  { t: 138, pos: [PX - 5.8, 1.25, PZ - 6.2], look: [PX + 0.4, 2.35, PZ], fov: 46 },
 
   // her water
   { t: 200, pos: [PX - 0.95, 1.3, PZ + 1.9], look: [PX - 0.2, 0.7, PZ - 0.1], fov: 40, cut: true },

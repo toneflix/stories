@@ -137,6 +137,11 @@
       "out": "../public/assets/props/seedling.glb",
       "drop": "^Object_[23]$",
       "textureSize": 512
+    },
+    {
+      "src": "../.sources/props/mango-tree.glb",
+      "out": "../public/assets/props/mango-tree.glb",
+      "drop": "^Plane"
     }
   ]
 }
