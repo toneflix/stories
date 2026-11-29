@@ -4,6 +4,7 @@
 //   npm run export -- lantern-keeper                # 720x1280, 30 fps → out/lantern-keeper.mp4
 //   npm run export -- lantern-keeper --hd           # 1080x1920
 //   npm run export -- lantern-keeper --from 20 --to 26 --no-subs
+//   npm run export -- seed-vault --fps 24 --samples 6     # film-finish stories default to these
 //   npm run export -- lantern-keeper --sound-only --out dir/x.mp4   # only dir/soundtrack.wav
 //
 // How: starts Vite, opens the story in headless Chromium with ?capture, and for every
@@ -26,7 +27,6 @@ const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i
 if (!id) { console.error('usage: npm run export -- <story-id> [--hd] [--fps 30] [--from s] [--to s] [--no-subs] [--chunk i/n] [--out file]'); process.exit(1); }
 
 const [W, H] = flag('hd') ? [1080, 1920] : (opt('size', '720x1280').split('x').map(Number));
-const fps = Number(opt('fps', 30));
 // --chunk i/n (e.g. 3/8) renders the i-th of n equal frame ranges without sound; part 0 also writes the
 // soundtrack and poster so tools/stitch.mjs can assemble the film.
 const chunk = opt('chunk')?.split('/').map(Number);
@@ -47,7 +47,11 @@ page.setDefaultTimeout(600_000);
 page.on('pageerror', (e) => console.error('page error:', e.message));
 await page.goto(`${base}stories/${id}/?capture&w=${W}&h=${H}${flag('no-subs') ? '&subs=0' : ''}${opt('look') ? '&look=' + opt('look') : ''}`);
 await page.waitForFunction(() => document.documentElement.dataset.ready === '1', null, { timeout: 180_000 });
-const info = await page.evaluate(() => ({ duration: window.__story.duration, title: window.__story.title }));
+const info = await page.evaluate(() => ({ duration: window.__story.duration, title: window.__story.title, film: window.__story.film }));
+// film-finish stories run at 24 fps, each frame averaged over a half-frame shutter (real motion blur)
+const fps = Number(opt('fps', info.film ? 24 : 30));
+const samples = Number(opt('samples', info.film ? 6 : 1));
+const shutter = 1 / (2 * fps);
 if (info.duration > MAX_DURATION) throw new Error(`${id} is ${info.duration}s; stories must be under 3:33 (${MAX_DURATION}s)`);
 
 let first, last;
@@ -62,7 +66,7 @@ if (chunk) {
 }
 const frames = last - first;
 const from = first / fps;
-console.log(`${info.title}: frames ${first}-${last} (${(frames / fps).toFixed(2)}s) at ${W}x${H}, ${fps} fps`);
+console.log(`${info.title}: frames ${first}-${last} (${(frames / fps).toFixed(2)}s) at ${W}x${H}, ${fps} fps${samples > 1 ? `, ${samples} samples a frame` : ''}`);
 
 // soundtrack first (fast): trimmed to the range, or whole for chunked renders
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'story-'));
@@ -93,7 +97,7 @@ const done = new Promise((res, rej) => ff.on('close', (c) => (c === 0 ? res() : 
 const started = Date.now();
 for (let i = 0; i < frames; i++) {
   const t = (first + i) / fps;
-  await page.evaluate((t) => window.__story.renderAt(t), t);
+  await page.evaluate(([t, n, sh, f]) => window.__story.renderAt(t, n, sh, f), [t, samples, shutter, fps]);
   const jpg = await page.screenshot({ type: 'jpeg', quality: 94 });
   if (!ff.stdin.write(jpg)) await new Promise((r) => ff.stdin.once('drain', r));
   if (i % fps === 0 || i === frames - 1) {

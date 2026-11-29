@@ -39,7 +39,7 @@ export class CameraBlurEffect extends Effect {
     u.get('uInvProj')!.value.copy(c.projectionMatrixInverse);
     u.get('uCamWorld')!.value.copy(c.matrixWorld);
     u.get('uPrevViewProj')!.value.copy(lens.prevViewProj);
-    u.get('uOn')!.value = lens.hasPrev ? 1 : 0;
+    u.get('uOn')!.value = lens.hasPrev && !lens.subframes ? 1 : 0;
   }
 }
 

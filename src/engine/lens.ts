@@ -12,6 +12,10 @@ export const lens = {
   prevViewProj: new THREE.Matrix4(),
   /** False on the first frame of a shot, so a cut never smears. */
   hasPrev: false,
+  /** True while the exporter builds a frame from several moments of the shutter (real motion blur), so the camera-only blur stays off. */
+  subframes: false,
+  /** The film frame on screen, for grain and gate weave that change once per frame. */
+  frame: 0,
 };
 
 /** Seconds the shutter stays open: a 180° shutter at 30 fps. */

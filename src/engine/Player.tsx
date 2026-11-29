@@ -4,10 +4,11 @@ import { createRoot } from 'react-dom/client';
 import { Canvas, advance, useFrame, useThree } from '@react-three/fiber';
 import { EffectComposer, Bloom, ToneMapping, SMAA, N8AO, KuwaharaEffect } from '@react-three/postprocessing';
 import { DepthOfFieldEffect, ToneMappingMode } from 'postprocessing';
-import { REAL } from './look';
+import { FILM, REAL } from './look';
 import { lens } from './lens';
 import { surfaceLoads } from './surface';
 import { CameraBlurEffect, StyleEffect } from './style';
+import { FilmEffect } from './film';
 import { ClockContext, HIT_LAYER, StoryClock, useClock } from './clock';
 import { Mixer, loadNarration, encodeWav, type NarrationManifest } from './audio';
 import { clamp, smoothstep } from './timeline';
@@ -167,7 +168,7 @@ function Player({ def }: { def: StoryDefinition }) {
               )}
               {!CAPTURE && <LookAround waiting={waiting} onHit={resolve} />}
               <Emit />
-              {REAL ? <StyledFinish /> : (
+              {FILM ? <FilmFinish /> : REAL ? <StyledFinish /> : (
                 <EffectComposer multisampling={0}>
                   <SMAA />
                   <Bloom mipmapBlur intensity={0.9} luminanceThreshold={0.85} luminanceSmoothing={0.2} radius={0.7} />
@@ -300,6 +301,33 @@ function StyledFinish() {
   );
 }
 
+/** The film finish: lens, light and print, with no painted or inked touches. */
+function FilmFinish() {
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  const clock = useClock();
+  const fx = useMemo(() => ({
+    dof: new DepthOfFieldEffect(camera, { focusDistance: lens.focus, focusRange: 2, bokehScale: MOBILE ? 1.5 : 2.5, resolutionScale: 0.5 }),
+    blur: new CameraBlurEffect(camera),
+    film: new FilmEffect(),
+  }), [camera]);
+  useFrame(() => {
+    fx.dof.cocMaterial.focusDistance = lens.focus;
+    fx.dof.cocMaterial.focusRange = Math.max(0.6, lens.focus * 0.5);
+    fx.film.frame = CAPTURE ? lens.frame : Math.floor(clock.t * 24);
+  }, 0.95);
+  return (
+    <EffectComposer multisampling={0}>
+      <N8AO halfRes quality={MOBILE ? 'performance' : 'medium'} aoRadius={0.8} distanceFalloff={0.5} intensity={2.0} />
+      <SMAA />
+      <primitive object={fx.dof} />
+      <primitive object={fx.blur} />
+      <Bloom mipmapBlur intensity={0.35} luminanceThreshold={0.9} luminanceSmoothing={0.4} radius={0.8} />
+      <ToneMapping mode={ToneMappingMode.AGX} />
+      <primitive object={fx.film} />
+    </EffectComposer>
+  );
+}
+
 /** Pushes the frame's time to DOM overlays, after the scene has updated. */
 function Emit() {
   const clock = useClock();
@@ -389,15 +417,43 @@ function Overlays({ def, clock, manifest, subtitles }: { def: StoryDefinition; c
   );
 }
 
+/** The averaged frame shown over the canvas while exporting with real motion blur. */
+let accum: HTMLCanvasElement | null = null, lastAt = -1;
+
 /** Capture-mode API used by tools/export.mjs. */
 function exposeCapture(def: StoryDefinition, clock: StoryClock) {
   Object.assign(window, {
     __story: {
-      id: def.id, title: def.title, duration: def.duration,
-      renderAt(t: number) {
-        // a time inside an alternate ending renders that ending, so its frames can be checked too
-        clock.t = t; clock.idle = t; clock.end = endAt(def, t);
-        advance(performance.now());
+      id: def.id, title: def.title, duration: def.duration, film: FILM,
+      /**
+       * Renders the frame at story time `t`. With `samples` > 1 the frame is the average of that many
+       * moments across the `shutter` seconds before `t`, so everything that moves blurs as on film.
+       */
+      renderAt(t: number, samples = 1, shutter = 0, fps = 30) {
+        lens.frame = Math.round(t * fps);
+        const at = (u: number) => {
+          // a time inside an alternate ending renders that ending, so its frames can be checked too
+          clock.t = u; clock.idle = u; clock.end = endAt(def, t);
+          advance(performance.now());
+        };
+        lens.subframes = samples > 1;
+        if (samples <= 1) { accum?.remove(); accum = null; at(t); return; }
+        const gl = document.querySelector<HTMLCanvasElement>('.tf-stage canvas, canvas')!;
+        if (!accum) {
+          accum = document.createElement('canvas');
+          accum.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+          gl.after(accum);
+        }
+        accum.width = gl.width; accum.height = gl.height;
+        const ctx = accum.getContext('2d')!;
+        // poses that ease towards their targets need a frame at the start of the shutter after a jump
+        if (Math.abs(t - shutter - lastAt) > 0.2) at(t - shutter);
+        lastAt = t;
+        for (let k = 0; k < samples; k++) {
+          at(t - shutter * (1 - (k + 0.5) / samples));
+          ctx.globalAlpha = 1 / (k + 1);
+          ctx.drawImage(gl, 0, 0);
+        }
       },
       async soundtrackWav() {
         const sr = 48000, ctx = new OfflineAudioContext(2, Math.ceil(def.duration * sr), sr);
