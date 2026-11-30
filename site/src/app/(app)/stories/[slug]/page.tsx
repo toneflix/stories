@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CubeIcon, GitHubIcon, PlayIcon } from '@/components/Icons';
+import { StoryVideo } from '@/components/StoryVideo';
 import { findReleased, releasedStories, themeLabel } from '@/content/stories';
 import { findPreview } from '@/lib/access';
 import { siteUrl } from '@/lib/site';
@@ -57,7 +58,7 @@ export default async function StoryPage({ params }: PageProps<'/stories/[slug]'>
     <article className="page story-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(videoData).replace(/</g, '\\u003c') }} />
       <div className="feature">
-        <video className="story-video" src={story.video} poster={story.poster} controls playsInline preload="metadata" />
+        <StoryVideo slug={story.slug} src={story.video} poster={story.poster} />
         <div className="feature-copy">
           <div className="tags">
             {story.narrated && <span>Narrated</span>}
