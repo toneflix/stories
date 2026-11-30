@@ -43,6 +43,14 @@ export function compact(n: number) {
   return `${Math.round(n / 100_000) / 10}M`;
 }
 
+export function watchTime(seconds: number) {
+  const m = Math.floor(seconds / 60);
+  if (m < 1) return `${seconds}s`;
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  return h < 100 ? `${h}h ${m % 60}m` : `${compact(h)}h`;
+}
+
 export function timeAgo(iso: string) {
   const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
   if (s < 60) return 'now';

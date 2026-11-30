@@ -486,6 +486,17 @@ input {
   line-height: 1.1;
 }
 
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  color: var(--muted);
+}
+
 .story-video {
   width: 100%;
   aspect-ratio: 9 / 16;

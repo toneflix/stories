@@ -249,7 +249,8 @@ function FeedItem({
           <div className="caption">
             <div className="caption-meta">
               <span>
-                <strong>@toneflix</strong> · {themeLabel(story.theme)}
+                <strong>@toneflix</strong> · {themeLabel(story.theme)} · {compact(state.views)}{' '}
+                {state.views === 1 ? 'view' : 'views'}
               </span>
               <button type="button" className="caption-hide" onClick={() => setCaptionHidden(true)}>
                 <ChevronIcon size={14} />
