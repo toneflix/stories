@@ -56,10 +56,15 @@ export function Feed({ stories, startSlug }: { stories: ReleasedStory[]; startSl
     return () => io.disconnect();
   }, [stories, startSlug]);
 
-  // On a story link, keep the address and tab title on the story being watched.
+  // Keep the address and tab title on the story being watched. The plain feed keeps its own address until the viewer scrolls.
+  const scrolled = useRef(Boolean(startSlug));
   useEffect(() => {
     const story = stories[active];
-    if (!startSlug || !story) return;
+    if (!story) return;
+    if (!scrolled.current) {
+      if (active === 0) return;
+      scrolled.current = true;
+    }
     const path = `/s/${story.slug}`;
     if (window.location.pathname !== path) window.history.replaceState(window.history.state, '', path);
     document.title = `${story.title} · Toneflix Stories`;
