@@ -4,17 +4,19 @@ import { createRoot } from 'react-dom/client';
 import { Canvas, advance, useFrame, useThree } from '@react-three/fiber';
 import { EffectComposer, Bloom, ToneMapping, SMAA, N8AO, KuwaharaEffect } from '@react-three/postprocessing';
 import { DepthOfFieldEffect, ToneMappingMode } from 'postprocessing';
-import { REAL } from './look';
+import { FILM, REAL } from './look';
 import { lens } from './lens';
 import { surfaceLoads } from './surface';
 import { CameraBlurEffect, StyleEffect } from './style';
-import { ClockContext, StoryClock, useClock } from './clock';
+import { FilmEffect } from './film';
+import { ClockContext, HIT_LAYER, StoryClock, useClock } from './clock';
 import { Mixer, loadNarration, encodeWav, type NarrationManifest } from './audio';
 import { clamp, smoothstep } from './timeline';
-import { defineStory, type Cue, type StoryDefinition } from './types';
+import { defineStory, type ChoiceOption, type Cue, type StoryDefinition } from './types';
 import './player.css';
 
-type Wait = Extract<Cue, { type: 'wait' }>;
+/** A beat the live player holds at: a tap to carry on, or a choice of where to go. */
+type Hold = Extract<Cue, { type: 'wait' | 'choice' }>;
 const params = new URLSearchParams(location.search);
 const CAPTURE = params.has('capture');
 /** Phones and tablets: render lighter so the browser doesn't run out of GPU memory. */
@@ -48,13 +50,13 @@ interface Audio {
 function Player({ def }: { def: StoryDefinition }) {
   // ?t=24 starts the live player part-way in (handy while writing a scene)
   const startAt = CAPTURE ? 0 : Number(params.get('t')) || 0;
-  const clock = useMemo(() => Object.assign(new StoryClock(), { live: !CAPTURE, t: startAt, idle: startAt }), [startAt]);
+  const clock = useMemo(() => Object.assign(new StoryClock(), { live: !CAPTURE, t: startAt, idle: startAt, end: endAt(def, startAt) }), [def, startAt]);
   const aspect = def.aspect!;
   const capW = Number(params.get('w')) || 720, capH = Number(params.get('h')) || Math.round(capW / aspect);
   const [frame, setFrame] = useState(() => fit(aspect, capW, capH));
   const [manifest, setManifest] = useState<NarrationManifest>({});
   const [phase, setPhase] = useState<'loading' | 'ready' | 'playing' | 'ended'>('loading');
-  const [waiting, setWaiting] = useState<Wait | null>(null);
+  const [waiting, setWaiting] = useState<Hold | null>(null);
   const [glGeneration, setGlGeneration] = useState(0);
   const lost = useRef(0);
   const audio = useRef<Audio | null>(null);
@@ -105,7 +107,7 @@ function Player({ def }: { def: StoryDefinition }) {
   };
   const fire = (c: Cue) => {
     const a = audio.current;
-    if (c.type === 'wait') { setWaiting(c); return; }
+    if (c.type === 'wait' || c.type === 'choice') { setWaiting(c); return; }
     if (!a) return;
     const buf = c.type === 'voice' ? a.voice[c.id] : a.sfx[c.id];
     if (buf) a.playing.push(a.mixer.play(buf, a.ctx.currentTime, c.type === 'voice' ? 'voice' : 'sfx'));
@@ -114,12 +116,23 @@ function Player({ def }: { def: StoryDefinition }) {
     audio.current?.playing.forEach((s) => { try { s.stop(); } catch { /* ended */ } });
     if (audio.current) audio.current.playing = [];
     clock.t = 0;
+    clock.end = def.duration;
     setWaiting(null);
     setPhase('playing');
   };
 
+  /** Lets the story go on from a hold; a choice's option may jump to an alternate ending. */
+  const resolve = (option?: ChoiceOption) => {
+    if (option?.to !== undefined) {
+      clock.t = option.to;
+      clock.end = endAt(def, option.to);
+    }
+    setWaiting(null);
+  };
+  const original = (h: Hold) => (h.type === 'choice' ? h.options.find((o) => o.to === undefined) : undefined);
+
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (waiting && (e.code === 'Space' || e.code === 'Enter')) setWaiting(null); };
+    const onKey = (e: KeyboardEvent) => { if (waiting && (e.code === 'Space' || e.code === 'Enter')) resolve(original(waiting)); };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
   }, [waiting]);
@@ -153,9 +166,9 @@ function Player({ def }: { def: StoryDefinition }) {
                 <Director def={def} running={phase === 'playing'} waiting={waiting} onCue={fire}
                   onEnd={() => setPhase('ended')} />
               )}
-              {!CAPTURE && <LookAround waiting={waiting} onHit={() => setWaiting(null)} />}
+              {!CAPTURE && <LookAround waiting={waiting} onHit={resolve} />}
               <Emit />
-              {REAL ? <StyledFinish /> : (
+              {FILM ? <FilmFinish /> : REAL ? <StyledFinish /> : (
                 <EffectComposer multisampling={0}>
                   <SMAA />
                   <Bloom mipmapBlur intensity={0.9} luminanceThreshold={0.85} luminanceSmoothing={0.2} radius={0.7} />
@@ -166,9 +179,16 @@ function Player({ def }: { def: StoryDefinition }) {
           </Canvas>
           <Overlays def={def} clock={clock} manifest={manifest} subtitles={params.get('subs') !== '0'} />
           {!CAPTURE && (
-            <div className={`tf-prompt ${waiting ? 'on' : ''}`}>
+            <div className={`tf-prompt ${waiting ? 'on' : ''} ${waiting?.type === 'choice' ? 'choice' : ''}`}>
               {/* the words answer too, for anyone who taps them instead of the scene */}
-              <button type="button" disabled={!waiting} onClick={() => setWaiting(null)}>{waiting?.prompt}</button>
+              {waiting?.type === 'choice' ? (
+                <>
+                  {waiting.prompt && <p>{waiting.prompt}</p>}
+                  {waiting.options.map((o) => <button key={o.label} type="button" onClick={() => resolve(o)}>{o.label}</button>)}
+                </>
+              ) : (
+                <button type="button" disabled={!waiting} onClick={() => resolve()}>{waiting?.prompt}</button>
+              )}
             </div>
           )}
         </div>
@@ -186,6 +206,11 @@ function Player({ def }: { def: StoryDefinition }) {
   );
 }
 
+/** End of the stretch of story time `t` is in: the film, or the alternate ending holding it. */
+function endAt(def: StoryDefinition, t: number) {
+  return def.endings?.find((e) => t >= e.from && t < e.to)?.to ?? def.duration;
+}
+
 function fit(aspect: number, w?: number, h?: number) {
   if (w && h && CAPTURE) return { w, h };
   const W = innerWidth, H = innerHeight;
@@ -201,31 +226,36 @@ function Ready({ onReady }: { onReady: () => void }) {
 
 /** Live clock: advances story time, fires cues, holds at interactive beats. Runs before the scene. */
 function Director({ def, running, waiting, onCue, onEnd }: {
-  def: StoryDefinition; running: boolean; waiting: Wait | null; onCue: (c: Cue) => void; onEnd: () => void;
+  def: StoryDefinition; running: boolean; waiting: Hold | null; onCue: (c: Cue) => void; onEnd: () => void;
 }) {
   const clock = useClock();
   const cues = useMemo(() => [...def.cues].sort((a, b) => a.at - b.at), [def]);
   const fired = useRef(new Set<Cue>());
   const ended = useRef(false);
+  /** Story time as this clock last left it; anything else means a restart or a jump to an ending. */
+  const last = useRef(NaN);
   useEffect(() => {
-    if (!running) return;
-    fired.current = new Set(cues.filter((c) => c.at < clock.t));
-    ended.current = false;
-  }, [running, clock, cues]);
+    if (running) last.current = NaN;
+  }, [running]);
   useFrame((_, delta) => {
     if (!running) return;
+    if (clock.t !== last.current) {
+      fired.current = new Set(cues.filter((c) => c.at < clock.t));
+      ended.current = false;
+    }
     const dt = clamp(delta, 0, 0.1);
     clock.idle += dt;
-    if (waiting || clock.t >= def.duration) return;
-    const next = Math.min(def.duration, clock.t + dt);
+    last.current = clock.t;
+    if (waiting || clock.t >= clock.end) return;
+    const next = Math.min(clock.end, clock.t + dt);
     for (const c of cues) {
       if (fired.current.has(c) || c.at > next) continue;
       fired.current.add(c);
       onCue(c);
-      if (c.type === 'wait') { clock.t = c.at; return; }
+      if (c.type === 'wait' || c.type === 'choice') { clock.t = last.current = c.at; return; }
     }
-    clock.t = next;
-    if (clock.t >= def.duration && !ended.current) { ended.current = true; onEnd(); }
+    clock.t = last.current = next;
+    if (clock.t >= clock.end && !ended.current) { ended.current = true; onEnd(); }
   }, -10);
   return null;
 }
@@ -236,6 +266,7 @@ function Director({ def, running, waiting, onCue, onEnd }: {
  */
 function StyledFinish() {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  const scene = useThree((s) => s.scene);
   const clock = useClock();
   const fx = useMemo(() => ({
     dof: new DepthOfFieldEffect(camera, { focusDistance: lens.focus, focusRange: 2, bokehScale: MOBILE ? 1.5 : 2.5, resolutionScale: 0.5 }),
@@ -254,6 +285,7 @@ function StyledFinish() {
     fx.dof.cocMaterial.focusDistance = lens.focus;
     fx.dof.cocMaterial.focusRange = Math.max(0.6, lens.focus * 0.5);
     fx.style.time = clock.t;
+    fx.style.fog = scene.fog instanceof THREE.FogExp2 ? scene.fog.density : 0;
   }, 0.95);
   return (
     <EffectComposer multisampling={0}>
@@ -269,6 +301,33 @@ function StyledFinish() {
   );
 }
 
+/** The film finish: lens, light and print, with no painted or inked touches. */
+function FilmFinish() {
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  const clock = useClock();
+  const fx = useMemo(() => ({
+    dof: new DepthOfFieldEffect(camera, { focusDistance: lens.focus, focusRange: 2, bokehScale: MOBILE ? 1.5 : 2.5, resolutionScale: 0.5 }),
+    blur: new CameraBlurEffect(camera),
+    film: new FilmEffect(),
+  }), [camera]);
+  useFrame(() => {
+    fx.dof.cocMaterial.focusDistance = lens.focus;
+    fx.dof.cocMaterial.focusRange = Math.max(0.6, lens.focus * 0.5);
+    fx.film.frame = CAPTURE ? lens.frame : Math.floor(clock.t * 24);
+  }, 0.95);
+  return (
+    <EffectComposer multisampling={0}>
+      <N8AO halfRes quality={MOBILE ? 'performance' : 'medium'} aoRadius={0.8} distanceFalloff={0.5} intensity={2.0} />
+      <SMAA />
+      <primitive object={fx.dof} />
+      <primitive object={fx.blur} />
+      <Bloom mipmapBlur intensity={0.35} luminanceThreshold={0.9} luminanceSmoothing={0.4} radius={0.8} />
+      <ToneMapping mode={ToneMappingMode.AGX} />
+      <primitive object={fx.film} />
+    </EffectComposer>
+  );
+}
+
 /** Pushes the frame's time to DOM overlays, after the scene has updated. */
 function Emit() {
   const clock = useClock();
@@ -277,23 +336,26 @@ function Emit() {
 }
 
 /** Live only: drag to glance around (springs back), click targets during a wait cue. */
-function LookAround({ waiting, onHit }: { waiting: Wait | null; onHit: () => void }) {
+function LookAround({ waiting, onHit }: { waiting: Hold | null; onHit: (option?: ChoiceOption) => void }) {
   const { camera, gl } = useThree();
   const clock = useClock();
   const st = useRef({ yaw: 0, pitch: 0, down: false, dragged: false, x: 0, y: 0 });
-  const waitRef = useRef(waiting) as RefObject<Wait | null>;
+  const waitRef = useRef(waiting) as RefObject<Hold | null>;
   waitRef.current = waiting;
   useEffect(() => {
     const el = gl.domElement, s = st.current, ray = new THREE.Raycaster();
+    ray.layers.enable(HIT_LAYER);
     const ndc = (e: PointerEvent | MouseEvent) => {
       const r = el.getBoundingClientRect();
       return new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     };
-    const hits = (e: PointerEvent | MouseEvent) => {
+    /** The hold the click answers: true for a wait's target, or the option whose target was hit. */
+    const hits = (e: PointerEvent | MouseEvent): false | true | ChoiceOption => {
       const w = waitRef.current; if (!w) return false;
-      const obj = clock.targets.get(w.target); if (!obj) return false;
       ray.setFromCamera(ndc(e), camera);
-      return ray.intersectObject(obj, true).length > 0;
+      const hit = (name?: string) => { const obj = name && clock.targets.get(name); return !!obj && ray.intersectObject(obj, true).length > 0; };
+      if (w.type === 'wait') return hit(w.target);
+      return w.options.find((o) => hit(o.target)) ?? false;
     };
     const down = (e: PointerEvent) => { s.down = true; s.dragged = false; s.x = e.clientX; s.y = e.clientY; el.setPointerCapture(e.pointerId); };
     const move = (e: PointerEvent) => {
@@ -304,7 +366,12 @@ function LookAround({ waiting, onHit }: { waiting: Wait | null; onHit: () => voi
       s.yaw = clamp(s.yaw - dx * 0.004, -0.8, 0.8);
       s.pitch = clamp(s.pitch - dy * 0.004, -0.5, 0.5);
     };
-    const up = (e: PointerEvent) => { s.down = false; if (!s.dragged && hits(e)) onHit(); };
+    const up = (e: PointerEvent) => {
+      s.down = false;
+      if (s.dragged) return;
+      const h = hits(e);
+      if (h) onHit(h === true ? undefined : h);
+    };
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', up);
@@ -322,12 +389,14 @@ function LookAround({ waiting, onHit }: { waiting: Wait | null; onHit: () => voi
 
 /** Fade, title card and subtitles: pure functions of story time, updated imperatively. */
 function Overlays({ def, clock, manifest, subtitles }: { def: StoryDefinition; clock: StoryClock; manifest: NarrationManifest; subtitles: boolean }) {
-  const fade = useRef<HTMLDivElement>(null), card = useRef<HTMLDivElement>(null), subs = useRef<HTMLDivElement>(null);
+  const fade = useRef<HTMLDivElement>(null), subs = useRef<HTMLDivElement>(null);
+  const cards = useMemo(() => [def.card, ...(def.endings ?? []).map((e) => e.card)].filter((c) => !!c), [def]);
+  const cardEls = useRef<(HTMLDivElement | null)[]>([]);
   const voice = useMemo(() => def.cues.filter((c): c is Extract<Cue, { type: 'voice' }> => c.type === 'voice'), [def]);
   useEffect(() => clock.subscribe(({ t }) => {
-    const fi = def.fadeIn!, fo = def.fadeOut!;
-    fade.current!.style.opacity = String(Math.max(1 - smoothstep(0, fi, t), smoothstep(def.duration - fo, def.duration, t)));
-    if (def.card) card.current!.style.opacity = String(Math.min(smoothstep(def.card.from, def.card.from + 1.2, t), 1 - smoothstep(def.card.to - 1.2, def.card.to, t)));
+    const fi = def.fadeIn!, fo = def.fadeOut!, end = clock.end || def.duration;
+    fade.current!.style.opacity = String(Math.max(1 - smoothstep(0, fi, t), smoothstep(end - fo, end, t)));
+    cards.forEach((c, i) => { cardEls.current[i]!.style.opacity = String(Math.min(smoothstep(c.from, c.from + 1.2, t), 1 - smoothstep(c.to - 1.2, c.to, t))); });
     let text = '', alpha = 0;
     if (subtitles) for (const c of voice) {
       const clip = manifest[c.id];
@@ -338,24 +407,53 @@ function Overlays({ def, clock, manifest, subtitles }: { def: StoryDefinition; c
     }
     if (subs.current!.textContent !== text) subs.current!.textContent = text;
     subs.current!.style.opacity = String(alpha);
-  }), [clock, def, manifest, voice, subtitles]);
+  }), [clock, def, cards, manifest, voice, subtitles]);
   return (
     <>
       <div ref={fade} className="tf-fade" />
-      {def.card && <div ref={card} className="tf-card"><h1>{def.card.title}</h1>{def.card.byline && <p>{def.card.byline}</p>}</div>}
+      {cards.map((c, i) => <div key={i} ref={(el) => { cardEls.current[i] = el; }} className="tf-card"><h1>{c.title}</h1>{c.byline && <p>{c.byline}</p>}</div>)}
       <div ref={subs} className="tf-subs" />
     </>
   );
 }
 
+/** The averaged frame shown over the canvas while exporting with real motion blur. */
+let accum: HTMLCanvasElement | null = null, lastAt = -1;
+
 /** Capture-mode API used by tools/export.mjs. */
 function exposeCapture(def: StoryDefinition, clock: StoryClock) {
   Object.assign(window, {
     __story: {
-      id: def.id, title: def.title, duration: def.duration,
-      renderAt(t: number) {
-        clock.t = t; clock.idle = t;
-        advance(performance.now());
+      id: def.id, title: def.title, duration: def.duration, film: FILM,
+      /**
+       * Renders the frame at story time `t`. With `samples` > 1 the frame is the average of that many
+       * moments across the `shutter` seconds before `t`, so everything that moves blurs as on film.
+       */
+      renderAt(t: number, samples = 1, shutter = 0, fps = 30) {
+        lens.frame = Math.round(t * fps);
+        const at = (u: number) => {
+          // a time inside an alternate ending renders that ending, so its frames can be checked too
+          clock.t = u; clock.idle = u; clock.end = endAt(def, t);
+          advance(performance.now());
+        };
+        lens.subframes = samples > 1;
+        if (samples <= 1) { accum?.remove(); accum = null; at(t); return; }
+        const gl = document.querySelector<HTMLCanvasElement>('.tf-stage canvas, canvas')!;
+        if (!accum) {
+          accum = document.createElement('canvas');
+          accum.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+          gl.after(accum);
+        }
+        accum.width = gl.width; accum.height = gl.height;
+        const ctx = accum.getContext('2d')!;
+        // poses that ease towards their targets need a frame at the start of the shutter after a jump
+        if (Math.abs(t - shutter - lastAt) > 0.2) at(t - shutter);
+        lastAt = t;
+        for (let k = 0; k < samples; k++) {
+          at(t - shutter * (1 - (k + 0.5) / samples));
+          ctx.globalAlpha = 1 / (k + 1);
+          ctx.drawImage(gl, 0, 0);
+        }
       },
       async soundtrackWav() {
         const sr = 48000, ctx = new OfflineAudioContext(2, Math.ceil(def.duration * sr), sr);
@@ -366,6 +464,7 @@ function exposeCapture(def: StoryDefinition, clock: StoryClock) {
         const mix = new Mixer(ctx);
         if (snd.music) mix.play(snd.music, 0, 'music', { loop: true });
         for (const c of def.cues) {
+          if (c.at >= def.duration) continue;
           if (c.type === 'voice' && narr.buffers[c.id]) mix.play(narr.buffers[c.id], c.at, 'voice');
           if (c.type === 'sfx' && snd.sfx?.[c.id]) mix.play(snd.sfx[c.id], c.at, 'sfx');
         }
@@ -376,7 +475,7 @@ function exposeCapture(def: StoryDefinition, clock: StoryClock) {
       },
     },
   });
-  clock.t = 0; clock.idle = 0;
+  clock.t = 0; clock.idle = 0; clock.end = def.duration;
   advance(performance.now());
   document.documentElement.dataset.ready = '1';
 }

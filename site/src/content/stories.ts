@@ -88,6 +88,22 @@ const ready: ReleasedStory[] = [
     seconds: 108,
     published: '2026-11-28',
   },
+  {
+    id: 'seed-vault',
+    slug: 'seed-vault',
+    title: 'Seed Vault',
+    theme: 'post-apocalyptic',
+    status: 'released',
+    narrated: true,
+    caption: 'Grandpa built the robot to find things worth keeping. The last thing it found was a mango seed.',
+    video: '/media/seed-vault/video.mp4',
+    poster: '/media/seed-vault/poster.jpg',
+    stills: [1, 2, 3, 4].map((n) => `/media/seed-vault/still-${n}.jpg`),
+    liveUrl: `${liveBase}/stories/seed-vault/index.html`,
+    sourceUrl: source('seed-vault'),
+    seconds: 138,
+    published: '2026-11-30',
+  },
 ];
 
 export const isReleased = (id: string) => manifest.released.includes(id);
@@ -98,7 +114,6 @@ const unreleased = previewStories.map(({ slug, title, theme }): UpcomingStory =>
 
 const upcoming: Record<ThemeId, string[]> = {
   'post-apocalyptic': [
-    'Seed Vault',
     'Signal Fire',
     'Rust Choir',
     'Ash Garden',

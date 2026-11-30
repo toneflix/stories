@@ -1,0 +1,32 @@
+{
+  "r1": {
+    "file": "r1.mp3",
+    "duration": 3.072,
+    "text": "Grandpa built the robot to find things worth keeping."
+  },
+  "r2": {
+    "file": "r2.mp3",
+    "duration": 2.52,
+    "text": "The last thing it found was a mango seed."
+  },
+  "r3": {
+    "file": "r3.mp3",
+    "duration": 4.032,
+    "text": "He said the ground by the old vault still remembered rain."
+  },
+  "r4": {
+    "file": "r4.mp3",
+    "duration": 2.04,
+    "text": "It's still there, keeping it."
+  },
+  "r5": {
+    "file": "r5.mp3",
+    "duration": 1.992,
+    "text": "They came back every week."
+  },
+  "r6": {
+    "file": "r6.mp3",
+    "duration": 2.88,
+    "text": "The rain came. The robot stayed."
+  }
+}

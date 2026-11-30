@@ -92,6 +92,56 @@
       "out": "../public/assets/props/wall-clock.glb",
       "textureSize": 512,
       "keepParts": true
+    },
+    {
+      "src": "../.sources/props/wasteland-robot.glb",
+      "out": "../public/assets/props/wasteland-robot.glb",
+      "textureSize": 1024
+    },
+    {
+      "src": "../.sources/props/vault-bunker.glb",
+      "out": "../public/assets/props/vault-bunker.glb",
+      "textureSize": 2048,
+      "simplify": 0.5,
+      "simplifyError": 0.004
+    },
+    {
+      "src": "../.sources/props/jerrycan.glb",
+      "out": "../public/assets/props/jerrycan.glb",
+      "textureSize": 512
+    },
+    {
+      "src": "../.sources/props/dead-tree.glb",
+      "out": "../public/assets/props/dead-tree.glb",
+      "textureSize": 1024
+    },
+    {
+      "src": "../.sources/props/car-wreck.glb",
+      "out": "../public/assets/props/car-wreck.glb",
+      "textureSize": 1024
+    },
+    {
+      "src": "../.sources/props/rusted-car.glb",
+      "out": "../public/assets/props/rusted-car.glb",
+      "textureSize": 1024,
+      "simplify": 0.5,
+      "simplifyError": 0.003
+    },
+    {
+      "src": "../.sources/props/canteen.glb",
+      "out": "../public/assets/props/canteen.glb",
+      "textureSize": 512
+    },
+    {
+      "src": "../.sources/props/seedling.glb",
+      "out": "../public/assets/props/seedling.glb",
+      "drop": "^Object_[23]$",
+      "textureSize": 512
+    },
+    {
+      "src": "../.sources/props/mango-tree.glb",
+      "out": "../public/assets/props/mango-tree.glb",
+      "drop": "^Plane"
     }
   ]
 }

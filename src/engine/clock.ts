@@ -16,6 +16,8 @@ export class StoryClock implements FrameState {
   t = 0;
   idle = 0;
   live = true;
+  /** Where the current path ends: the film's duration, or the end of the ending a choice led to. */
+  end = 0;
   private listeners = new Set<(s: FrameState) => void>();
   /** DOM overlays subscribe here so they update in the same tick as the canvas. */
   subscribe(fn: (s: FrameState) => void) { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; }
@@ -23,7 +25,7 @@ export class StoryClock implements FrameState {
   /** Work the scene must finish before the film can start (e.g. a light bake). */
   pending: Promise<unknown>[] = [];
   waitFor(p: Promise<unknown>) { this.pending.push(p); }
-  /** Named objects the viewer can click during a `wait` cue. */
+  /** Named objects the viewer can click during a `wait` or `choice` cue. */
   targets = new Map<string, THREE.Object3D>();
 }
 
@@ -43,8 +45,14 @@ export function useStoryFrame(cb: (s: FrameState, three: RootState) => void, pri
   useFrame((three) => cb(clock, three), priority);
 }
 
-/** Register an object the viewer can click during a `wait` cue with this target name. */
+/** Register an object the viewer can click during a `wait` or `choice` cue with this target name. */
 export function useHitTarget(name: string, obj: THREE.Object3D | null | undefined) {
   const clock = useClock();
-  if (obj) clock.targets.set(name, obj);
+  if (!obj) return;
+  // kept off the camera's layer, so no render pass (depth, ambient occlusion) ever draws it
+  obj.traverse((o) => o.layers.set(HIT_LAYER));
+  clock.targets.set(name, obj);
 }
+
+/** The layer hit targets live on: clicks see it, cameras don't. */
+export const HIT_LAYER = 31;

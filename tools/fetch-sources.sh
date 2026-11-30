@@ -46,6 +46,25 @@ raw "$OBJ/000-075/dd400ed693cf416e940c5b8e3107205e.glb" .sources/props/old-resid
 raw "$OBJ/000-056/e2b6f532e1fe4f7280890971d78183f4.glb" .sources/props/modular-slums.glb
 raw "$OBJ/000-008/e902e0af80804d01924387da6af8eecf.glb" .sources/props/slum-house.glb
 raw "$OBJ/000-131/edc8c38a80f5419092f72e8febf3598b.glb" .sources/props/wall-clock.glb
+# Seed Vault (CC BY 4.0, credited in assets/CREDITS.md)
+# "Wasteland Robot" by luddepubde
+raw "$OBJ/000-146/23e952d905ca4bc788517afd9086edd7.glb" .sources/props/wasteland-robot.glb
+# "Devil's Slide Bunker - Pacifica, CA" by azadbal
+raw "$OBJ/000-126/52982f5a24834be48dab4057d2df1c3d.glb" .sources/props/vault-bunker.glb
+# "Plastic Jerrycan" by sk9542
+raw "$OBJ/000-042/071ee7fa1d4548aba415b0558a5379ed.glb" .sources/props/jerrycan.glb
+# "Old Dead Tree" by Harry_L
+raw "$OBJ/000-088/8c680561463a4e909fd24b4cc8bc7e48.glb" .sources/props/dead-tree.glb
+# "Car Wreck Low-Poly" by vinrax
+raw "$OBJ/000-095/87cbb2ec7a994c2a9e7bd7a62f1f7ff3.glb" .sources/props/car-wreck.glb
+# "Rusted alfa romeo old car" by mimekiru
+raw "$OBJ/000-045/83bcb308c4434646946b7ed08c154f3c.glb" .sources/props/rusted-car.glb
+# "Canteen" by Multipainkiller_Studio
+raw "$OBJ/000-096/af1878eba1a94ef3ae44d67d43fb6f3e.glb" .sources/props/canteen.glb
+# "Realistic looking Mango Tree" by nsrossy
+raw "$OBJ/000-086/10e08d36d61543d7860f3847038d56a1.glb" .sources/props/mango-tree.glb
+# "Redbud Tree Seedling Week 8" by ryannsoup
+raw "$OBJ/000-041/c926cea98b1a461c95232fccd0c62133.glb" .sources/props/seedling.glb
 # "African Makehuman Character with PBR Textures" by mertbbicak (CC BY 4.0), rigged by tools/skin-transfer.mjs
 mkdir -p .sources/people
 raw "$OBJ/000-079/1a88f2e4a0724c639e81e6fe92587b9c.glb" .sources/people/makehuman-african-woman.glb
@@ -60,8 +79,10 @@ AV=Assets/Avatars/Adults; ST=Assets/Animations/all_animations_max_motextr_static
 ANIMS="$ST/m_sit_chair_idle_neutral_01.max.fbx $ST/m_sit_chair_gestic_shrug_01.max.fbx $ST/m_idle_neutral_01.max.fbx $ST/f_sit_chair_idle_neutral_01.max.fbx $ST/f_sit_chair_gestic_shrug_01.max.fbx $ST/f_idle_neutral_01.max.fbx $ST/f_wave_01.max.fbx $XY/f_walk_neutral_01.max.fbx"
 # The Other Lamp
 ANIMS="$ANIMS $ST/f_drink_idle.max.fbx $ST/f_drink_drinking.max.fbx $ST/f_idle_look_around_01.max.fbx $ST/f_idle_nervous_01.max.fbx $ST/f_try_door_inwards.max.fbx $ST/f_gestic_thoughtful_01.max.fbx $XY/f_walk_slow_01.max.fbx"
-PRO=Assets/Avatars/Professions
-git -C "$RB" sparse-checkout set --no-cone "$AV/Male_Adult_12/Export/Male_Adult_12.fbx" "$AV/Male_Adult_12/Textures/*" "$AV/Female_Party_02/Export/Female_Party_02.fbx" "$AV/Female_Party_02/Textures/*" "$PRO/Business_Female_01/Export/Business_Female_01.fbx" "$PRO/Business_Female_01/Textures/*" $ANIMS
+# Seed Vault
+ANIMS="$ANIMS $XY/f_walk_neutral_02.max.fbx $ST/f_idle_neutral_02.max.fbx $ST/f_crouch_in.max.fbx $ST/f_crouch_idle.max.fbx $ST/f_crouch_gestic.max.fbx $ST/f_crouch_out.max.fbx $ST/f_idle_look_around_02.max.fbx $ST/f_idle_cough_01.max.fbx $ST/f_hold_bag_idle_01.max.fbx $ST/f_cheer_02.max.fbx $ST/f_idle_dust_01.max.fbx $ST/f_gestic_listen_sad_01.max.fbx $XY/f_run_slow_01.max.fbx"
+PRO=Assets/Avatars/Professions; KID=Assets/Avatars/Children
+git -C "$RB" sparse-checkout set --no-cone "$KID/Female_Child_02/Export/Female_Child_02.fbx" "$KID/Female_Child_02/Textures/*" "$AV/Male_Adult_12/Export/Male_Adult_12.fbx" "$AV/Male_Adult_12/Textures/*" "$AV/Female_Party_02/Export/Female_Party_02.fbx" "$AV/Female_Party_02/Textures/*" "$PRO/Business_Female_01/Export/Business_Female_01.fbx" "$PRO/Business_Female_01/Textures/*" $ANIMS
 git -C "$RB" checkout -q HEAD
 mkdir -p .sources/rocketbox/avatars .sources/rocketbox/anims
 for a in Male_Adult_12 Female_Party_02; do
@@ -73,5 +94,10 @@ for a in Business_Female_01; do
   mkdir -p ".sources/rocketbox/avatars/$a"
   cp "$RB/$PRO/$a/Export/$a.fbx" ".sources/rocketbox/avatars/$a/"
   cp -r "$RB/$PRO/$a/Textures" ".sources/rocketbox/avatars/$a/"
+done
+for a in Female_Child_02; do
+  mkdir -p ".sources/rocketbox/avatars/$a"
+  cp "$RB/$KID/$a/Export/$a.fbx" ".sources/rocketbox/avatars/$a/"
+  cp -r "$RB/$KID/$a/Textures" ".sources/rocketbox/avatars/$a/"
 done
 for f in $ANIMS; do cp "$RB/$f" .sources/rocketbox/anims/; done

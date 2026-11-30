@@ -6,6 +6,12 @@ const look = typeof document === 'undefined' ? null
   : new URLSearchParams(location.search).get('look') ?? document.querySelector('meta[name="tf-look"]')?.getAttribute('content');
 export const REAL = look === 'real';
 
+// <meta name="tf-finish" content="film"> (or ?finish=film / ?finish=styled) picks how a lit story's frames are finished:
+// "styled" is painted key art, "film" is a camera negative printed to film.
+const finish = typeof document === 'undefined' ? null
+  : new URLSearchParams(location.search).get('finish') ?? document.querySelector('meta[name="tf-finish"]')?.getAttribute('content');
+export const FILM = REAL && finish === 'film';
+
 /** Tileable noise on a canvas: a sum of sines at whole-number frequencies, so edges match. */
 export function tileNoise(size: number, seed: number, octaves = 6) {
   const data = new Float32Array(size * size);
