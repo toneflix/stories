@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { themeLabel, type ReleasedStory } from '@/content/stories';
 import { api, compact } from '@/lib/client';
+import { useWatchTime } from '@/lib/useWatchTime';
 import type { StoryState } from '@/lib/social';
 import { CommentsPanel } from './CommentsPanel';
 import {
@@ -21,7 +22,7 @@ import {
 import { useAuthGate } from './Providers';
 import { ShareSheet } from './ShareSheet';
 
-const emptyState: StoryState = { likes: 0, comments: 0, saves: 0, shares: 0, liked: false, saved: false };
+const emptyState: StoryState = { views: 0, watchSeconds: 0, likes: 0, comments: 0, saves: 0, shares: 0, liked: false, saved: false };
 
 export function Feed({ stories, startSlug }: { stories: ReleasedStory[]; startSlug?: string }) {
   const scroller = useRef<HTMLDivElement>(null);
@@ -186,6 +187,7 @@ function FeedItem({
   const [progress, setProgress] = useState(0);
   const [captionHidden, setCaptionHidden] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  useWatchTime(video, story.slug, active);
 
   useEffect(() => {
     const v = video.current;
@@ -252,7 +254,8 @@ function FeedItem({
           <div className="caption">
             <div className="caption-meta">
               <span>
-                <strong>@toneflix</strong> · {themeLabel(story.theme)}
+                <strong>@toneflix</strong> · {themeLabel(story.theme)} · {compact(state.views)}{' '}
+                {state.views === 1 ? 'view' : 'views'}
               </span>
               <button type="button" className="caption-hide" onClick={() => setCaptionHidden(true)}>
                 <ChevronIcon size={14} />

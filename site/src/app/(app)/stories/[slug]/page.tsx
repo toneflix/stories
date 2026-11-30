@@ -3,6 +3,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CubeIcon, GitHubIcon, PlayIcon } from '@/components/Icons';
+import { StoryStats } from '@/components/StoryStats';
+import { StoryVideo } from '@/components/StoryVideo';
 import { findReleased, releasedStories, themeLabel } from '@/content/stories';
 import { findPreview } from '@/lib/access';
 import { siteUrl } from '@/lib/site';
@@ -57,7 +59,7 @@ export default async function StoryPage({ params }: PageProps<'/stories/[slug]'>
     <article className="page story-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(videoData).replace(/</g, '\\u003c') }} />
       <div className="feature">
-        <video className="story-video" src={story.video} poster={story.poster} controls playsInline preload="metadata" />
+        <StoryVideo slug={story.slug} src={story.video} poster={story.poster} />
         <div className="feature-copy">
           <div className="tags">
             {story.narrated && <span>Narrated</span>}
@@ -65,6 +67,7 @@ export default async function StoryPage({ params }: PageProps<'/stories/[slug]'>
           </div>
           <h1>{story.title}</h1>
           <blockquote>“{story.caption}”</blockquote>
+          <StoryStats slug={story.slug} />
           <div className="stills">
             {story.stills.map((src, i) => (
               <Image key={src} src={src} alt={`${story.title}, still ${i + 1}`} width={180} height={320} />

@@ -101,3 +101,27 @@ export const subscribers = pgTable('subscriber', {
   email: text('email').primaryKey(),
   createdAt: timestamp('created_at', { mode: 'date' }).notNull().defaultNow(),
 });
+
+// One per device, kept in a cookie, so signed-out viewers are counted too.
+export const guests = pgTable('guest', {
+  id: text('id').primaryKey(),
+  // Last account signed in on this device
+  userId: text('user_id').references(() => users.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at', { mode: 'date' }).notNull().defaultNow(),
+  lastSeenAt: timestamp('last_seen_at', { mode: 'date' }).notNull().defaultNow(),
+});
+
+// One per watch of a story: starts after a few seconds of play and holds the seconds watched.
+export const views = pgTable(
+  'story_view',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    storyId: text('story_id').notNull(),
+    guestId: text('guest_id').notNull().references(() => guests.id, { onDelete: 'cascade' }),
+    userId: text('user_id').references(() => users.id, { onDelete: 'set null' }),
+    watchedSeconds: integer('watched_seconds').notNull().default(0),
+    createdAt: timestamp('created_at', { mode: 'date' }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { mode: 'date' }).notNull().defaultNow(),
+  },
+  (t) => [index('story_view_story_idx').on(t.storyId), index('story_view_guest_idx').on(t.guestId)],
+);
