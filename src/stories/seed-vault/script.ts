@@ -30,7 +30,7 @@ export const CUES: Cue[] = [
   // the robot rolls beside her; the storm comes and goes
   sfx(0.2, 'roll'), sfx(30.5, 'storm'), sfx(62, 'roll'), sfx(71.5, 'servo'), sfx(91.8, 'servo'),
   // the robot's water
-  sfx(94.0, 'servo'), sfx(94.6, 'nudge'), sfx(96.2, 'drain'), sfx(99.0, 'servo'), sfx(102.4, 'servo'),
+  sfx(94.0, 'servo'), sfx(94.6, 'nudge'), sfx(95.8, 'servo'), sfx(96.6, 'drain'), sfx(99.0, 'servo'), sfx(102.4, 'servo'),
   // her water
   sfx(201.6, 'servo'), sfx(203.6, 'pour'), sfx(210, 'roll'),
   // the rain
@@ -82,7 +82,7 @@ export const HANDS = {
 /** Scalar beats, seeked to story time every frame. */
 export const S = beats({
   dug: 0, soil: 0,
-  lamp: 0, headYaw: 0, headTilt: 0, drain: 0, wet: 0, handOn: 0, age: 0, tree: 0, sprout: 0, spark: 0,
+  lamp: 0, headYaw: 0, headTilt: 0, pipe: 0, drain: 0, wet: 0, handOn: 0, age: 0, tree: 0, sprout: 0, spark: 0,
 }, (tl, s) => {
   // in the storm the lamp comes on to light her way
   tl.fromTo(s, { lamp: 0 }, { lamp: 1, duration: 0.4 }, 30.5).fromTo(s, { lamp: 1 }, { lamp: 0, duration: 0.6 }, 61);
@@ -96,8 +96,10 @@ export const S = beats({
 
   // the original: the robot rolls over the seed, drains its own water onto it and stays
   tl.fromTo(s, { headTilt: -0.6 }, { headTilt: 0.8, duration: 1.4 }, 94.0);
-  tl.fromTo(s, { drain: 0 }, { drain: 1, duration: 0.6 }, 96.2).fromTo(s, { drain: 1 }, { drain: 0, duration: 1.5 }, 104.0);
-  tl.fromTo(s, { wet: 0 }, { wet: 1, duration: 5 }, 96.5);
+  // a drain pipe slides out of its front and over the hole, runs, and slides back in
+  tl.fromTo(s, { pipe: 0 }, { pipe: 1, duration: 0.7, ease: 'power1.inOut' }, 95.8).fromTo(s, { pipe: 1 }, { pipe: 0, duration: 0.7, ease: 'power1.inOut' }, 105.7);
+  tl.fromTo(s, { drain: 0 }, { drain: 1, duration: 0.4 }, 96.6).fromTo(s, { drain: 1 }, { drain: 0, duration: 1.2 }, 104.2);
+  tl.fromTo(s, { wet: 0 }, { wet: 1, duration: 5 }, 96.8);
   tl.fromTo(s, { handOn: 0 }, { handOn: 1, duration: 0.8 }, 97.2).fromTo(s, { handOn: 1 }, { handOn: 0, duration: 0.7 }, 101.4);
   tl.fromTo(s, { headYaw: 0 }, { headYaw: 0.8, duration: 0.8 }, 99.0).fromTo(s, { headYaw: 0.8 }, { headYaw: 0.15, duration: 1.6 }, 102.4);
   tl.fromTo(s, { lamp: 0 }, { lamp: 0.6, duration: 0.3 }, 104.5).fromTo(s, { lamp: 0.6 }, { lamp: 0, duration: 3.5, ease: 'power2.in' }, 106.0);
@@ -107,7 +109,7 @@ export const S = beats({
   tl.fromTo(s, { headTilt: 0.35 }, { headTilt: 0.2, duration: 0.01 }, 126.0);
 
   // each alternate ending picks up from the moment of the choice
-  const atChoice = { dug: 1, soil: 1, lamp: 0, headYaw: 0, headTilt: -0.6, drain: 0, wet: 0, handOn: 0, age: 0, tree: 0, sprout: 0, spark: 0 };
+  const atChoice = { dug: 1, soil: 1, lamp: 0, headYaw: 0, headTilt: -0.6, pipe: 0, drain: 0, wet: 0, handOn: 0, age: 0, tree: 0, sprout: 0, spark: 0 };
   tl.set(s, atChoice, 199.9).set(s, atChoice, 299.9);
 
   // her water: she pours her canteen over the seed
@@ -282,6 +284,11 @@ export const CAMERA: CameraKey[] = [
   { t: 92, pos: [PX - 0.95, 1.42, PZ + 2.0], look: [PX - 0.2, 0.85, PZ - 0.1], fov: 37 },
   // the robot's water
   { t: 92.01, pos: [PX - 1.9, 1.15, PZ + 3.0], look: [PX + 0.2, 0.55, PZ - 0.3], fov: 40, cut: true },
+  { t: 97.3, pos: [PX - 1.84, 1.14, PZ + 2.92], look: [PX + 0.2, 0.55, PZ - 0.3], fov: 39 },
+  // its water running out of the pipe onto the seed
+  { t: 97.31, pos: [PX - 1.0, 0.72, PZ + 0.8], look: [PX + 0.2, 0.36, PZ - 0.05], fov: 38, cut: true },
+  { t: 99.6, pos: [PX - 0.94, 0.7, PZ + 0.74], look: [PX + 0.2, 0.35, PZ - 0.05], fov: 36 },
+  { t: 99.61, pos: [PX - 1.8, 1.12, PZ + 2.85], look: [PX + 0.2, 0.55, PZ - 0.3], fov: 38, cut: true },
   { t: 104, pos: [PX - 1.7, 1.1, PZ + 2.7], look: [PX + 0.2, 0.55, PZ - 0.3], fov: 36 },
   { t: 104.01, pos: [PX + 2.4, 1.05, PZ - 3.9], look: [PX + 0.6, 0.75, PZ + 0.1], fov: 36, cut: true },
   { t: 113, pos: [PX + 2.3, 1.0, PZ - 3.7], look: [PX + 0.6, 0.75, PZ + 0.1], fov: 32 },

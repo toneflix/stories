@@ -59,6 +59,27 @@ function waterStream() {
     new THREE.MeshPhysicalMaterial({ color: '#cfe0e6', transmission: 0.6, roughness: 0.05, transparent: true, opacity: 0.7 }));
 }
 
+/** The robot's drain: a steel pipe that slides out of its front, with an elbow and a short spout pointing down. */
+function drainPipe() {
+  const steel = new THREE.MeshStandardMaterial({ color: '#5d6266', metalness: 0.85, roughness: 0.4 });
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1, 12), steel);
+  const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 8), steel);
+  const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.024, 0.07, 12), steel);
+  // the collar it slides out of, fixed to the robot's front
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.05, 14), steel);
+  for (const m of [arm, elbow, spout, collar]) m.castShadow = true;
+  return { arm, elbow, spout, collar };
+}
+
+const DROPS = 28;
+/** Water splashing up where the stream lands: small drops thrown out and falling back. */
+function splashDrops() {
+  const m = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 4),
+    new THREE.MeshPhysicalMaterial({ color: '#d8e6ea', transmission: 0.5, roughness: 0.05, transparent: true, opacity: 0.8 }), DROPS);
+  m.frustumCulled = false;
+  return m;
+}
+
 /** Runs `stream` from `top` to `bottom`, `k` thick (0 hides it). */
 function pour(stream: THREE.Mesh, top: THREE.Vector3, bottom: THREE.Vector3, k: number) {
   stream.visible = k > 0.02;
@@ -70,7 +91,7 @@ function pour(stream: THREE.Mesh, top: THREE.Vector3, bottom: THREE.Vector3, k: 
 }
 
 function Robot({ robot }: { robot: RobotModel }) {
-  const parts = useMemo(() => ({ stream: waterStream(), spark: new THREE.PointLight('#bfe0ff', 0, 3, 2) }), []);
+  const parts = useMemo(() => ({ stream: waterStream(), pipe: drainPipe(), splash: splashDrops(), spark: new THREE.PointLight('#bfe0ff', 0, 3, 2) }), []);
   const hit = useMemo(() => new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.1, 1.4), new THREE.MeshBasicMaterial({ visible: false })), []);
   useHitTarget('robot', hit);
   const v = useMemo(() => new THREE.Vector3(), []);
@@ -86,9 +107,39 @@ function Robot({ robot }: { robot: RobotModel }) {
     const glow = Math.max(s.lamp, 0.12 * (1 - s.age) * (t < 106 || t > 199 ? 1 : 1 - smoothstep(106, 109.5, t)));
     (robot.lens.material as THREE.MeshBasicMaterial).color.set('#ffd9a0').multiplyScalar(glow * 6);
     robot.setAge(s.age);
-    // the drain under its body, standing over the seed
-    const drainY = robot.root.localToWorld(v.set(0, 0.22, 0.6)).y;
-    pour(parts.stream, v.set(PX, drainY, PZ), new THREE.Vector3(PX, plotY(), PZ), s.drain);
+    // the drain pipe: out of the collar on its front, level, to an elbow over the hole, spout down
+    robot.root.updateMatrixWorld(true);
+    const { arm, elbow, spout, collar } = parts.pipe;
+    const base = robot.root.localToWorld(new THREE.Vector3(0, 0.3, 0.52));
+    const ground = plotY();
+    const over = new THREE.Vector3(PX, base.y, PZ);
+    const tip = base.clone().lerp(over, s.pipe);
+    const shown = s.pipe > 0.01;
+    collar.visible = t > 90 && t < 199;
+    collar.position.copy(base);
+    collar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), over.clone().sub(base).normalize());
+    arm.visible = elbow.visible = spout.visible = shown;
+    if (shown) {
+      arm.position.copy(base).lerp(tip, 0.5);
+      arm.scale.set(1, Math.max(0.001, base.distanceTo(tip)), 1);
+      arm.quaternion.copy(collar.quaternion);
+      elbow.position.copy(tip);
+      spout.position.copy(tip).setY(tip.y - 0.04);
+    }
+    // water out of the spout, onto the mound, splashing
+    const mouth = tip.clone().setY(tip.y - 0.075), lands = new THREE.Vector3(PX, ground + 0.03, PZ);
+    pour(parts.stream, mouth, lands, s.drain);
+    const splash = parts.splash, m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+    splash.visible = s.drain > 0.05;
+    if (splash.visible) for (let i = 0; i < DROPS; i++) {
+      // each drop is thrown out on its own short arc, again and again
+      const life = 0.32 + (i % 5) * 0.05, ph = ((t + i * 0.137) / life) % 1, a = i * 2.39996;
+      const reach = (0.05 + (i % 7) * 0.012) * ph, up = 4 * ph * (1 - ph) * (0.03 + (i % 3) * 0.012);
+      const r = 0.0025 + (i % 4) * 0.0008;
+      m4.compose(new THREE.Vector3(lands.x + Math.cos(a) * reach, lands.y + up, lands.z + Math.sin(a) * reach), q, new THREE.Vector3(r, r, r).multiplyScalar(s.drain));
+      splash.setMatrixAt(i, m4);
+    }
+    splash.instanceMatrix.needsUpdate = true;
     // the lamp shorting out in the rain
     const flick = s.spark > 0 && s.spark < 1 ? (Math.sin(t * 61) * Math.sin(t * 23.3) > 0.2 ? 1 : 0) : 0;
     parts.spark.intensity = flick * 6;
@@ -100,6 +151,8 @@ function Robot({ robot }: { robot: RobotModel }) {
       <primitive object={robot.root} />
       <primitive object={hit} />
       <primitive object={parts.stream} />
+      <primitive object={parts.splash} />
+      <primitive object={parts.pipe.arm} /><primitive object={parts.pipe.elbow} /><primitive object={parts.pipe.spout} /><primitive object={parts.pipe.collar} />
       <primitive object={parts.spark} />
     </>
   );
@@ -128,7 +181,17 @@ function Plot() {
     const spoil = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), soilMat);
     const mound = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), soilMat);
     for (const m of [spoil, mound]) m.castShadow = m.receiveShadow = true;
-    const wet = new THREE.Mesh(new THREE.CircleGeometry(0.5, 32), new THREE.MeshStandardMaterial({ color: '#2b1d12', roughness: 0.35, transparent: true, opacity: 0, depthWrite: false }));
+    // wet soil: darkest where the water lands, fading out unevenly into the dry ground
+    const damp = document.createElement('canvas');
+    damp.width = damp.height = 128;
+    const dc = damp.getContext('2d')!;
+    for (let i = 0; i < 9; i++) {
+      const a = i * 2.4, r = i ? 10 + (i % 3) * 6 : 0, x = 64 + Math.cos(a) * r, z = 64 + Math.sin(a) * r;
+      const g = dc.createRadialGradient(x, z, 2, x, z, 34 + (i % 4) * 7);
+      g.addColorStop(0, 'rgba(255,255,255,0.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      dc.fillStyle = g; dc.fillRect(0, 0, 128, 128);
+    }
+    const wet = new THREE.Mesh(new THREE.CircleGeometry(0.45, 32), new THREE.MeshStandardMaterial({ color: '#3a2716', roughness: 0.7, transparent: true, opacity: 0, depthWrite: false, alphaMap: new THREE.CanvasTexture(damp) }));
     wet.rotation.x = -Math.PI / 2;
     // a mango stone: a flat, lumpy oval in its dry fibrous husk
     const stone = new THREE.SphereGeometry(1, 28, 18);
