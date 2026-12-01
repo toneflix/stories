@@ -139,6 +139,7 @@ function build(src: THREE.Object3D, spec: GoatSpec, seed: number): Goat {
   };
   // a walk in lateral sequence: left hind, left fore, right hind, right fore
   const legs = [leg(false, 'L', 0), leg(true, 'L', 0.28), leg(false, 'R', 0.5), leg(true, 'R', 0.78)];
+  const shoulders = legs.flatMap((l) => (l.scapula ? [l.scapula] : []));
   const mouth = bone('Xtra_Mouth');
   const v = { a: new THREE.Vector3(), b: new THREE.Vector3(), fwd: new THREE.Vector3(), side: new THREE.Vector3(), q: new THREE.Quaternion() };
 
@@ -172,6 +173,20 @@ function build(src: THREE.Object3D, spec: GoatSpec, seed: number): Goat {
       // the spine swings a little from side to side with the hind legs
       bendWorld(bone('Spine1'), UP, Math.sin(cycle * Math.PI * 2) * 0.04 * moving);
 
+      // the neck goes down to the grass and nods with each step; the shoulders hang from it in
+      // the rig, so they are put back where the body holds them before the legs are placed
+      const pull = graze * (1 + Math.sin(pose.idle * 5.3 + seed) * 0.04 + Math.max(0, noise1(pose.idle * 1.7, seed)) * 0.06);
+      const nod = Math.sin(cycle * Math.PI * 4 + 0.6) * 0.035 * moving * (1 - graze);
+      const neck = bone('Neck');
+      const held = shoulders.map((b) => ({ b, p: b.getWorldPosition(new THREE.Vector3()), q: b.getWorldQuaternion(new THREE.Quaternion()) }));
+      bendWorld(neck, side, pull * 0.7 + nod);
+      const neckQ = neck.getWorldQuaternion(new THREE.Quaternion()).invert();
+      for (const h of held) {
+        h.b.position.copy(neck.worldToLocal(h.p));
+        h.b.quaternion.copy(neckQ).multiply(h.q);
+        h.b.updateMatrixWorld(true);
+      }
+
       for (const l of legs) {
         const k = cycle - l.offset, n = Math.floor(k), u = k - n;
         const foot = plant(gait, l, n, t, v.a);
@@ -201,10 +216,7 @@ function build(src: THREE.Object3D, spec: GoatSpec, seed: number): Goat {
         bendWorld(l.end, side, fold);
       }
 
-      // neck and head: down to the grass, nodding with each step, turned to what it watches
-      const pull = graze * (1 + Math.sin(pose.idle * 5.3 + seed) * 0.04 + Math.max(0, noise1(pose.idle * 1.7, seed)) * 0.06);
-      const nod = Math.sin(cycle * Math.PI * 4 + 0.6) * 0.035 * moving * (1 - graze);
-      bendWorld(bone('Neck'), side, pull * 0.7 + nod);
+      // the rest of the neck and the head follow, turned to what it watches
       bendWorld(bone('Neck1'), side, pull * 0.3);
       bendWorld(bone('Neck2'), side, pull * 0.15 - nod * 0.5);
       bendWorld(bone('Head'), side, pull * -0.1);
