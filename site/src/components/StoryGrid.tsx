@@ -33,6 +33,7 @@ export function StoryGrid({ stories, filters = true }: { stories: Story[]; filte
             <li key={s.slug}>
               <Link href={`/s/${s.slug}`} className="tile">
                 <Image src={s.poster} alt="" fill sizes="(max-width: 900px) 33vw, 220px" unoptimized={!isReleased(s.id)} />
+                {!isReleased(s.id) && <span className="tile-badge">Early access</span>}
                 <span className="tile-info">
                   <strong>{s.title}</strong>
                   <span>
