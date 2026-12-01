@@ -142,6 +142,60 @@
       "src": "../.sources/props/mango-tree.glb",
       "out": "../public/assets/props/mango-tree.glb",
       "drop": "^Plane"
+    },
+    {
+      "src": "../.sources/props/probe.glb",
+      "out": "../public/assets/props/probe.glb",
+      "textureSize": 1024,
+      "clips": [
+        "Armature|Attack"
+      ]
+    },
+    {
+      "src": "../.sources/props/acacia.glb",
+      "out": "../public/assets/props/acacia.glb",
+      "textureSize": 1024
+    },
+    {
+      "src": "../.sources/props/rock-outcrop.glb",
+      "out": "../public/assets/props/rock-outcrop.glb",
+      "textureSize": 2048,
+      "simplify": 0.15,
+      "simplifyError": 0.002
+    },
+    {
+      "src": "../.sources/props/boulder.glb",
+      "out": "../public/assets/props/boulder.glb",
+      "textureSize": 1024,
+      "simplify": 0.4
+    },
+    {
+      "src": "../.sources/props/termite-mound.glb",
+      "out": "../public/assets/props/termite-mound.glb",
+      "textureSize": 1024,
+      "simplify": 0.3,
+      "noGlow": true
+    },
+    {
+      "src": "../.sources/props/mud-hut.glb",
+      "out": "../public/assets/props/mud-hut.glb",
+      "textureSize": 1024
+    },
+    {
+      "src": "../.sources/props/grass-patches.glb",
+      "out": "../public/assets/props/grass-patches.glb",
+      "textureSize": 1024,
+      "keepParts": true
+    },
+    {
+      "src": "../.sources/props/cowbell.glb",
+      "out": "../public/assets/props/cowbell.glb",
+      "textureSize": 256
+    },
+    {
+      "src": "../.sources/props/wooden-fence.glb",
+      "out": "../public/assets/props/wooden-fence.glb",
+      "textureSize": 1024
     }
   ]
 }

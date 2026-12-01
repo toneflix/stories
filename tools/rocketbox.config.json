@@ -20,6 +20,21 @@
       "dir": "../.sources/rocketbox/avatars/Female_Child_02",
       "name": "Female_Child_02",
       "out": "../public/assets/characters/rb-seed-girl.glb"
+    },
+    {
+      "dir": "../.sources/rocketbox/avatars/Male_Child_02",
+      "name": "Male_Child_02",
+      "out": "../public/assets/characters/rb-herder.glb"
+    },
+    {
+      "dir": "../.sources/rocketbox/avatars/Goat_Brown_01",
+      "name": "Goat_Brown_01",
+      "out": "../public/assets/characters/rb-goat-brown.glb"
+    },
+    {
+      "dir": "../.sources/rocketbox/avatars/Goat_White_01",
+      "name": "Goat_White_01",
+      "out": "../public/assets/characters/rb-goat-white.glb"
     }
   ],
   "clips": [
@@ -169,6 +184,93 @@
       "inPlace": true,
       "out": "../public/assets/animations/rb-girl-run.glb",
       "rootScale": 0.824
+    },
+    {
+      "src": "../.sources/rocketbox/anims/m_walk_neutral_02.max.fbx",
+      "name": "Walk_Loop",
+      "out": "../public/assets/animations/rb-herder-walk.glb",
+      "rootScale": 0.78,
+      "inPlace": true
+    },
+    {
+      "src": "../.sources/rocketbox/anims/m_walk_slow_01.max.fbx",
+      "name": "Stroll_Loop",
+      "out": "../public/assets/animations/rb-herder-stroll.glb",
+      "rootScale": 0.78,
+      "inPlace": true
+    },
+    {
+      "src": "../.sources/rocketbox/anims/m_run_neutral_01.max.fbx",
+      "name": "Run_Loop",
+      "out": "../public/assets/animations/rb-herder-run.glb",
+      "rootScale": 0.78,
+      "inPlace": true
+    },
+    {
+      "src": "../.sources/rocketbox/anims/m_crouch_in.max.fbx",
+      "name": "Crouch_In",
+      "out": "../public/assets/animations/rb-herder-crouch-in.glb",
+      "rootScale": 0.78
+    },
+    {
+      "src": "../.sources/rocketbox/anims/m_crouch_out.max.fbx",
+      "name": "Crouch_Out",
+      "out": "../public/assets/animations/rb-herder-crouch-out.glb",
+      "rootScale": 0.78
+    },
+    {
+      "src": "../.sources/rocketbox/anims/m_crouch_idle.max.fbx",
+      "name": "Crouch_Idle_Loop",
+      "out": "../public/assets/animations/rb-herder-crouch.glb",
+      "rootScale": 0.78
+    },
+    {
+      "src": "../.sources/rocketbox/anims/m_crouch_gestic.max.fbx",
+      "name": "Crouch_Gesture",
+      "out": "../public/assets/animations/rb-herder-crouch-gesture.glb",
+      "rootScale": 0.78
+    },
+    {
+      "src": "../.sources/rocketbox/anims/m_idle_neutral_01.max.fbx",
+      "name": "Idle_Loop",
+      "out": "../public/assets/animations/rb-herder-idle.glb",
+      "rootScale": 0.78
+    },
+    {
+      "src": "../.sources/rocketbox/anims/m_idle_neutral_03.max.fbx",
+      "name": "Idle_Long",
+      "out": "../public/assets/animations/rb-herder-idle-long.glb",
+      "rootScale": 0.78
+    },
+    {
+      "src": "../.sources/rocketbox/anims/m_idle_look_around_01.max.fbx",
+      "name": "Look_Around",
+      "out": "../public/assets/animations/rb-herder-look.glb",
+      "rootScale": 0.78
+    },
+    {
+      "src": "../.sources/rocketbox/anims/m_wave_01.max.fbx",
+      "name": "Wave",
+      "out": "../public/assets/animations/rb-herder-wave.glb",
+      "rootScale": 0.78
+    },
+    {
+      "src": "../.sources/rocketbox/anims/m_idle_scratch_head_01.max.fbx",
+      "name": "Scratch_Head",
+      "out": "../public/assets/animations/rb-herder-scratch.glb",
+      "rootScale": 0.78
+    },
+    {
+      "src": "../.sources/rocketbox/anims/m_gestic_thoughtful_01.max.fbx",
+      "name": "Thoughtful",
+      "out": "../public/assets/animations/rb-herder-think.glb",
+      "rootScale": 0.78
+    },
+    {
+      "src": "../.sources/rocketbox/anims/m_cheer_01.max.fbx",
+      "name": "Cheer",
+      "out": "../public/assets/animations/rb-herder-cheer.glb",
+      "rootScale": 0.78
     }
   ]
 }
