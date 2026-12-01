@@ -3,12 +3,13 @@ import { useMemo } from 'react';
 import { useGLTF, useTexture } from '@react-three/drei';
 import { useStoryFrame, useHitTarget } from '../../engine/clock';
 import { useCharacter, lookAt, type Character } from '../../engine/character';
-import { solveTwoBone } from '../../engine/ik';
+import { bendWorld, solveTwoBone } from '../../engine/ik';
 import { surface } from '../../engine/surface';
 import { NarratorCamera } from '../../engine/camera';
 import { publicUrl } from '../../engine/types';
 import { Track, smoothstep, type Key } from '../../engine/timeline';
 import { BlowingDust, PlainSky, Rain, fitProp, groundAt, useDustPlain } from '../../sets/dust-plain';
+import { RB_BONES, plantFeet } from '../../characters/rocketbox';
 import { useRobot, type Robot as RobotModel } from '../../characters/robot';
 import { CAMERA, CHOICE, DUST_AT, FACE, HANDS, HER, HER_CLIPS, HER_WATER, PLOT, RAIN, RAIN_FALL, ROBOT, S, STRIDE, WIND, weather } from './script';
 
@@ -266,11 +267,6 @@ function SkyTarget() {
   return <primitive object={m} />;
 }
 
-const RB_BONES = {
-  Head: 'Bip01_Head', neck_01: 'Bip01_Neck', pelvis: 'Bip01_Pelvis', spine: 'Bip01_Spine2',
-  hand_l: 'Bip01_L_Hand', hand_r: 'Bip01_R_Hand', upperarm_l: 'Bip01_L_UpperArm', upperarm_r: 'Bip01_R_UpperArm',
-  lowerarm_l: 'Bip01_L_Forearm', lowerarm_r: 'Bip01_R_Forearm',
-};
 const GIRL = {
   parts: [asset('characters/rb-seed-girl.glb')], boneMap: RB_BONES,
   animations: ['walk', 'idle', 'crouch-in', 'crouch', 'crouch-gesture', 'crouch-out', 'look', 'cough', 'hold', 'cheer', 'sad'].map((c) => asset(`animations/rb-girl-${c}.glb`)),
@@ -305,24 +301,6 @@ function kneel(her: Character, k: number, ground: number, reachFor: THREE.Vector
     const target = s === 'R' ? at.clone().addScaledVector(fwd, -shin * 0.95).setY(ground + 0.07) : at.clone().addScaledVector(fwd, thigh * 0.95).addScaledVector(side, sgn * 0.04).setY(ground + 0.08);
     const pole = s === 'R' ? at.clone().addScaledVector(fwd, 0.6).setY(ground - 0.3) : hip.clone().addScaledVector(fwd, 0.6).setY(hip.y + 0.4);
     solveTwoBone(her.bone(`Bip01_${s}_Thigh`), her.bone(`Bip01_${s}_Calf`), her.bone(`Bip01_${s}_Foot`), foot.lerp(target, k), pole, 1);
-  }
-}
-
-/** Puts each foot on the ground under it, lowering her hips when a foot must reach down. */
-function plantFeet(her: Character) {
-  const legs = (['L', 'R'] as const).map((s) => {
-    const foot = her.bone(`Bip01_${s}_Foot`), at = foot.getWorldPosition(new THREE.Vector3());
-    return { s, foot, at, lift: groundAt(at.x, at.z) - her.root.position.y };
-  });
-  const drop = Math.min(0, ...legs.map((l) => l.lift));
-  if (Math.max(...legs.map((l) => Math.abs(l.lift))) < 0.01) return;
-  her.root.position.y += drop;
-  her.root.updateMatrixWorld(true);
-  const fwd = new THREE.Vector3(Math.sin(her.root.rotation.y), 0, Math.cos(her.root.rotation.y));
-  for (const l of legs) {
-    const thigh = her.bone(`Bip01_${l.s}_Thigh`), calf = her.bone(`Bip01_${l.s}_Calf`);
-    const knee = calf.getWorldPosition(new THREE.Vector3()).addScaledVector(fwd, 0.5);
-    solveTwoBone(thigh, calf, l.foot, l.at.clone().setY(l.at.y + l.lift), knee, 1);
   }
 }
 
@@ -387,17 +365,6 @@ function canTilt(t: number) {
   return (smoothstep(H.canTip, H.canTip + 0.6, t) * 1.65 + shake) * (1 - smoothstep(down, down + 0.4, t));
 }
 
-/** Turns `bone` by `angle` about a world axis. */
-const _q = new THREE.Quaternion(), _qp = new THREE.Quaternion(), _qw = new THREE.Quaternion();
-function bendWorld(bone: THREE.Object3D, axis: THREE.Vector3, angle: number) {
-  if (Math.abs(angle) < 1e-4) return;
-  bone.getWorldQuaternion(_qw);
-  _qw.premultiply(_q.setFromAxisAngle(axis, angle));
-  bone.parent!.getWorldQuaternion(_qp);
-  bone.quaternion.copy(_qw.premultiply(_qp.invert()));
-  bone.updateMatrixWorld(true);
-}
-
 function Girl({ robot }: { robot: RobotModel }) {
   const her = useCharacter(GIRL);
   const [canteenSrc, canSrc] = useGLTF([asset('props/canteen.glb'), asset('props/jerrycan.glb')]);
@@ -431,7 +398,7 @@ function Girl({ robot }: { robot: RobotModel }) {
     her.root.rotation.set(0, face, 0);
     her.root.visible = !(t >= 126 && t < 138);
     her.root.updateMatrixWorld(true);
-    plantFeet(her);
+    plantFeet(her, groundAt);
     const work = RIGHT.sample(t);
     kneel(her, KNEEL_AT(t), groundAt(p[0], p[2]), work[3] > 0 ? fromHole(work, new THREE.Vector3()) : null);
 

@@ -44,3 +44,13 @@ export function solveTwoBone(
   const Ew = lower.getWorldPosition(new THREE.Vector3());
   aim(lower, end, T.sub(Ew).normalize(), weight);
 }
+
+/** Turns `bone` by `angle` about a world axis, on top of its current pose. */
+export function bendWorld(bone: THREE.Object3D, axis: THREE.Vector3, angle: number) {
+  if (Math.abs(angle) < 1e-4) return;
+  bone.getWorldQuaternion(_qw);
+  _qw.premultiply(_q.setFromAxisAngle(axis, angle));
+  bone.parent!.getWorldQuaternion(_qp);
+  bone.quaternion.copy(_qw.premultiply(_qp.invert()));
+  bone.updateMatrixWorld(true);
+}

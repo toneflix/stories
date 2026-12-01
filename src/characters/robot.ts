@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { publicUrl } from '../engine/types';
-import { fitProp } from '../sets/dust-plain';
+import { fitProp } from '../engine/props';
 
 // Grandpa's robot in Seed Vault: "Wasteland Robot" by luddepubde (CC BY 4.0), a small tracked
 // scavenger with a lamp head on a raised arm. The model is one mesh; its head is cut free at
