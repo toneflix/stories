@@ -1,5 +1,6 @@
 import { defineStory } from '../../engine/types';
 import { Scene } from './Scene';
+import { sounds } from './sound';
 import { CUES, DURATION, ENDINGS, ORIGINAL_CARD } from './script';
 
 export default defineStory({
@@ -13,4 +14,5 @@ export default defineStory({
   card: ORIGINAL_CARD,
   camera: { fov: 40, near: 0.05, far: 1500 },
   Scene,
+  sounds,
 });
