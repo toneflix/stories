@@ -108,7 +108,8 @@ export function EveningSky({ at, follow }: { at: (t: number) => Evening; follow:
     const up = THREE.MathUtils.smoothstep(e.sunUp, -3, 2);
     sun.current!.color.copy(SUN.dusk).lerp(SUN.gold, gold);
     sun.current!.intensity = (1.3 + gold * 2.2) * up;
-    moon.current!.intensity = 0.6 * night;
+    // the bright star lends the night a little of its light
+    moon.current!.intensity = (0.6 + (e.starGlow ?? 0) * 0.6) * night;
     hemi.current!.color.copy(uniforms.uZenith.value).lerp(uniforms.uAway.value, 0.5).lerp(uniforms.uTowards.value, 0.35 * (1 - night)).lerp(st.c.set('#8fa4e8'), night * 0.7);
     hemi.current!.groundColor.set('#5a4532').lerp(st.c.set('#1c2238'), night);
     hemi.current!.intensity = 0.55 + night * 0.25;
