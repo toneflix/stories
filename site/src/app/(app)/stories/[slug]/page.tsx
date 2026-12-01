@@ -58,6 +58,7 @@ export default async function StoryPage({ params }: PageProps<'/stories/[slug]'>
         <StoryVideo slug={story.slug} src={story.video} poster={story.poster} />
         <div className="feature-copy">
           <div className="tags">
+            {!isReleased(story.id) && <span className="tag-early">Early access</span>}
             {story.narrated && <span>Narrated</span>}
             <span>{themeLabel(story.theme)}</span>
           </div>
