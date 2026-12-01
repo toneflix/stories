@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { CubeIcon, GitHubIcon, PlayIcon } from '@/components/Icons';
 import { StoryStats } from '@/components/StoryStats';
 import { StoryVideo } from '@/components/StoryVideo';
-import { findReleased, releasedStories, themeLabel } from '@/content/stories';
+import { findReleased, isReleased, releasedStories, themeLabel } from '@/content/stories';
 import { findPreview } from '@/lib/access';
 import { siteUrl } from '@/lib/site';
 
@@ -70,7 +70,7 @@ export default async function StoryPage({ params }: PageProps<'/stories/[slug]'>
           <StoryStats slug={story.slug} />
           <div className="stills">
             {story.stills.map((src, i) => (
-              <Image key={src} src={src} alt={`${story.title}, still ${i + 1}`} width={180} height={320} />
+              <Image key={src} src={src} alt={`${story.title}, still ${i + 1}`} width={180} height={320} unoptimized={!isReleased(story.id)} />
             ))}
           </div>
           <div className="actions">
