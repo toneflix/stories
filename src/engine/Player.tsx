@@ -110,7 +110,7 @@ function Player({ def }: { def: StoryDefinition }) {
     if (c.type === 'wait' || c.type === 'choice') { setWaiting(c); return; }
     if (!a) return;
     const buf = c.type === 'voice' ? a.voice[c.id] : a.sfx[c.id];
-    if (buf) a.playing.push(a.mixer.play(buf, a.ctx.currentTime, c.type === 'voice' ? 'voice' : 'sfx'));
+    if (buf) a.playing.push(a.mixer.play(buf, a.ctx.currentTime, c.type === 'voice' ? 'voice' : 'sfx', { gain: c.type === 'sfx' ? c.gain : undefined }));
   };
   const restart = () => {
     audio.current?.playing.forEach((s) => { try { s.stop(); } catch { /* ended */ } });
@@ -466,7 +466,7 @@ function exposeCapture(def: StoryDefinition, clock: StoryClock) {
         for (const c of def.cues) {
           if (c.at >= def.duration) continue;
           if (c.type === 'voice' && narr.buffers[c.id]) mix.play(narr.buffers[c.id], c.at, 'voice');
-          if (c.type === 'sfx' && snd.sfx?.[c.id]) mix.play(snd.sfx[c.id], c.at, 'sfx');
+          if (c.type === 'sfx' && snd.sfx?.[c.id]) mix.play(snd.sfx[c.id], c.at, 'sfx', { gain: c.gain });
         }
         const wav = encodeWav(await ctx.startRendering());
         let s = '';

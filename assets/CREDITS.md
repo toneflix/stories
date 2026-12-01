@@ -42,8 +42,27 @@ Everything here is free to use commercially. The prepared files live in `public/
 | "Realistic looking Mango Tree" | [nsrossy](https://sketchfab.com/3d-models/10e08d36d61543d7860f3847038d56a1) | CC BY 4.0 | The grown mango tree in Seed Vault (`props/mango-tree.glb`, ground plane removed) |
 | "Redbud Tree Seedling Week 8" | [ryannsoup](https://sketchfab.com/3d-models/c926cea98b1a461c95232fccd0c62133) | CC BY 4.0 | The sprout in Seed Vault (`props/seedling.glb`, pot removed) |
 | AmbientCG texture Ground031 | [ambientcg.com](https://ambientcg.com), via the [nyuuzyou/ambientcg](https://huggingface.co/datasets/nyuuzyou/ambientcg) mirror | CC0 1.0 | Cracked earth on the dust plain (`textures/ground031/`) |
+| "Scifi Drone 1.1" | [Jj.Mmhh](https://sketchfab.com/3d-models/dd21953e81a24bd385d16eaf0c6a8ae7) | CC BY 4.0 | The probe in Hello, Goat (`props/probe.glb`) |
+| "Acacia tree" | [evolveduk](https://sketchfab.com/3d-models/bb14c2bb679b4d0bb1c578a27e2ddabf) | CC BY 4.0 | The acacias on the grazing land (`props/acacia.glb`) |
+| "Rocks 3D scan" | [gsxn](https://sketchfab.com/3d-models/b9220720cec942fd870fd9c8af9c1494) | CC BY 4.0 | The rocky rise on the grazing land (`props/rock-outcrop.glb`) |
+| "Pine wood stone 3" | [3dhdscan](https://sketchfab.com/3d-models/3fa3abb88d16439ea992741b1c8c102a) | CC BY 4.0 | Boulders on the grazing land (`props/boulder.glb`) |
+| "Termite Mound" | [chaitanyak](https://sketchfab.com/3d-models/1479964b7e2a4190b107a0d2e0bc2cf8) | CC BY 4.0 | Termite mounds on the grazing land (`props/termite-mound.glb`) |
+| "Mud Hut" | [rhcreations](https://sketchfab.com/3d-models/033e9356487346dabbf2ac61134bf236) | CC BY 4.0 | The herder's hut on the grazing land (`props/mud-hut.glb`) |
+| "Grass patches" | [bumstrum](https://sketchfab.com/3d-models/6952780b80594a31aab2dedf7249a47a) | CC BY 4.0 | Dry grass on the grazing land (`props/grass-patches.glb`) |
+| "Cow bell from Poly by Google" | [ie-niels](https://sketchfab.com/3d-models/b1d86b6624174981b08f0c0c8bdc4f31) | CC BY 4.0 | The late goat's bell in Hello, Goat (`props/cowbell.glb`) |
+| "Wooden Fence" | [shedmon](https://sketchfab.com/3d-models/bd8afe2fa6c24d238a761bc4751ebb03) | CC BY 4.0 | The goat pen on the grazing land (`props/wooden-fence.glb`) |
+| Microsoft Rocketbox avatar `Male_Child_02`, animals `Goat_Brown_01`, `Goat_White_01` and animations | [Microsoft](https://github.com/microsoft/Microsoft-Rocketbox) | MIT | The herder and his goats in Hello, Goat (`characters/rb-herder.glb`, `characters/rb-goat-*.glb`, `animations/rb-herder-*.glb`); the goats are walked in code |
+| AmbientCG texture Ground037 | [ambientcg.com](https://ambientcg.com), via the [nyuuzyou/ambientcg](https://huggingface.co/datasets/nyuuzyou/ambientcg) mirror | CC0 1.0 | Dry earth on the grazing land (`textures/ground037/`) |
+| Freesound sound 253646 | [freesound.org/s/253646](https://freesound.org/s/253646/), via the [FSD50K](https://zenodo.org/records/4060432) dataset | CC0 1.0 | Crickets in Hello, Goat (`sounds/evening-crickets.mp3`) |
+| Freesound sound 266689 | [freesound.org/s/266689](https://freesound.org/s/266689/), via the [FSD50K](https://zenodo.org/records/4060432) dataset | CC0 1.0 | The goat in Hello, Goat (`sounds/goat-bleat.mp3`) |
+| Freesound sound 232495 | [freesound.org/s/232495](https://freesound.org/s/232495/), via the [FSD50K](https://zenodo.org/records/4060432) dataset | CC0 1.0 | The goat's call and a herd bleat in Hello, Goat (`sounds/goat-call.mp3`, `sounds/herd-bleat-3.mp3`) |
+| Freesound sound 200333 | [freesound.org/s/200333](https://freesound.org/s/200333/), via the [FSD50K](https://zenodo.org/records/4060432) dataset | CC0 1.0 | Herd bleats in Hello, Goat (`sounds/herd-bleat-1.mp3`, `sounds/herd-bleat-4.mp3`) |
+| Freesound sound 273911 | [freesound.org/s/273911](https://freesound.org/s/273911/), via the [FSD50K](https://zenodo.org/records/4060432) dataset | CC0 1.0 | A herd bleat in Hello, Goat (`sounds/herd-bleat-2.mp3`) |
+| Freesound sound 223697 | [freesound.org/s/223697](https://freesound.org/s/223697/), via the [FSD50K](https://zenodo.org/records/4060432) dataset | CC0 1.0 | The probe's bleat in Hello, Goat (`sounds/probe-bleat.mp3`, `sounds/far-bleat.mp3`, pitched and echoed) |
+| Freesound sound 184477 | [freesound.org/s/184477](https://freesound.org/s/184477/), via the [FSD50K](https://zenodo.org/records/4060432) dataset | CC0 1.0 | The goat bell in Hello, Goat (`sounds/goat-bell.mp3`) |
+| Freesound sound 151906 | [freesound.org/s/151906](https://freesound.org/s/151906/), via the [FSD50K](https://zenodo.org/records/4060432) dataset | CC0 1.0 | The probe's hum in Hello, Goat (`sounds/probe-hum.mp3`, `sounds/probe-map.mp3`, pitched) |
 
-Made in code (no external asset): terrain, trees, village, lanterns, sky, fireflies; Route 7's flood, palms, poles and bus stops; all music and sound effects except The Other Lamp's and Seed Vault's.
+Made in code (no external asset): terrain, trees, village, lanterns, sky, fireflies; Route 7's flood, palms, poles and bus stops; all music and sound effects except The Other Lamp's, Seed Vault's and Hello, Goat's (whose falling star, landing and launch are Seed Vault's wind and thunder, recut).
 
 Quaternius' packs were fetched from public GitHub mirrors (see `tools/fetch-sources.sh`) because the official download sites aren't reachable from our build environment. They are the free "Standard" editions; consider supporting Quaternius on Patreon.
 

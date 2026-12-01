@@ -1,0 +1,12 @@
+{
+  "voice": "narrator",
+  "lines": [
+    { "id": "r1", "text": "Every evening, the boy walked five goats home." },
+    { "id": "r2", "text": "Every evening, one of them was late." },
+    { "id": "r3", "text": "Whatever it was, it spoke goat first." },
+    { "id": "r4", "text": "It was lost. That, he understood." },
+    { "id": "r5", "text": "Now he counts five goats, and one star." },
+    { "id": "r6", "text": "It kept the goats warm all night, and never once looked down." },
+    { "id": "r7", "text": "Goats always know the way home." }
+  ]
+}

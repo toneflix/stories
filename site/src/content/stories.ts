@@ -104,6 +104,22 @@ const ready: ReleasedStory[] = [
     seconds: 138,
     published: '2026-11-30',
   },
+  {
+    id: 'hello-goat',
+    slug: 'hello-goat',
+    title: 'Hello, Goat',
+    theme: 'sci-fi',
+    status: 'released',
+    narrated: true,
+    caption: 'Every evening, the boy walked five goats home. Every evening, one of them was late. Tonight it found something that was lost.',
+    video: '/media/hello-goat/video.mp4',
+    poster: '/media/hello-goat/poster.jpg',
+    stills: [1, 2, 3, 4].map((n) => `/media/hello-goat/still-${n}.jpg`),
+    liveUrl: `${liveBase}/stories/hello-goat/index.html`,
+    sourceUrl: source('hello-goat'),
+    seconds: 128,
+    published: '2026-12-01',
+  },
 ];
 
 export const isReleased = (id: string) => manifest.released.includes(id);
@@ -143,7 +159,6 @@ const upcoming: Record<ThemeId, string[]> = {
   'sci-fi': [
     'Unit 9 Waters the Garden',
     'Moon Kid',
-    'Hello, Goat',
     'Night Shift at the Array',
     'Satellite Fall',
     'Orbit Mail',
