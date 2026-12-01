@@ -14,7 +14,7 @@ import { useProbe } from '../../characters/probe';
 import { RB_BONES, plantFeet } from '../../characters/rocketbox';
 import { EveningSky, groundAt, useGrazingLand, type Patch } from '../../sets/grazing-land';
 import {
-  BLEATS, BOY, BOY_CLIPS, CAMERA, CRASH, ESCORTS, HERD, HERO, HERO_GRAZE, LAUNCHES, MAP, PROBE, PROBE_BLEATS, S, SIGHTS, STAR_DIR, STRIDE,
+  BLEATS, BOY, BOY_CLIPS, CALLS, CAMERA, CRASH, ESCORTS, HERD, HERD_BLEATS, HERO, HERO_GRAZE, LAUNCHES, MAP, PROBE, PROBE_BLEATS, S, SIGHTS, STAR_DIR, STRIDE,
   TAKE_HOME, evening, type Sight,
 } from './script';
 
@@ -184,7 +184,7 @@ function Goats() {
   const v = useMemo(() => ({ probe: new THREE.Vector3(), look: new THREE.Vector3(), a: new THREE.Vector3(), b: new THREE.Vector3(), q: new THREE.Quaternion() }), []);
   useStoryFrame(({ t, idle }) => {
     const probe = probeAt(t, idle, v.probe);
-    const bleat = Math.max(...BLEATS.map((b) => pulse(t, b, b + 0.8, 0.15)));
+    const bleat = Math.max(...BLEATS.map((b) => pulse(t, b, b + 0.8, 0.15)), ...CALLS.map((b) => pulse(t, b, b + 0.9, 0.12)));
     // the late goat watches the sky fall, then whatever came out of it
     const falling = pulse(t, 18.6, 24.4, 0.5);
     const watching = Math.max(pulse(t, 44.2, 111.9, 0.4), pulse(t, 199.9, 203.9, 0.1), pulse(t, 216, 238, 0.1), pulse(t, 299.9, 300.8, 0.3), pulse(t, 317, 342, 1));
@@ -211,7 +211,11 @@ function Goats() {
       const still = gait.speed(t) < 0.05 && !penned(t);
       // heads down to graze for a while, up to chew and look about
       const graze = still ? smoothstep(-0.25, 0.1, Math.sin(idle * (0.21 + i * 0.03) + seed)) : 0;
-      g.walk(gait, t, groundAt, { graze, look: probe, lookWeight: t >= 216.5 && t < TAKE_HOME.to ? 0.7 : 0, idle });
+      const mine = HERD_BLEATS.filter((h) => h[1] === i);
+      const bleat = Math.max(0, ...mine.map(([b]) => pulse(t, b, b + 0.9, 0.15)));
+      // a goat lifts its head to bleat
+      const up = Math.max(0, ...mine.map(([b]) => pulse(t, b - 0.7, b + 1.3, 0.6)));
+      g.walk(gait, t, groundAt, { graze: graze * (1 - up), look: probe, lookWeight: t >= 216.5 && t < TAKE_HOME.to ? 0.7 : 0, bleat, idle });
     });
   });
   return (

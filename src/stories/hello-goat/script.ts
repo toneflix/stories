@@ -25,12 +25,23 @@ export const ENDINGS: Ending[] = [
 
 type V3 = [number, number, number];
 const fl = (x: number, z: number): V3 => [x, 0, z];
-const sfx = (at: number, id: string): Cue => ({ at, type: 'sfx', id });
+const sfx = (at: number, id: string, gain?: number): Cue => ({ at, type: 'sfx', id, gain });
 
-/** When the hero goat bleats, when the probe answers in goat, and the bleat that comes back down from the sky. */
-export const BLEATS = [53.0, 90.2, 318.0, 331.0];
+/** When the late goat bleats, when it calls out on the run, when the probe answers in goat, and the bleat that comes back down from the sky. */
+export const BLEATS = [18.9, 33.7, 53.0, 90.2, 118.6, 204.3, 221.0, 306.2, 318.0, 331.0];
+export const CALLS = [24.5, 28.3, 31.2, 300.7];
 export const PROBE_BLEATS = [51.5, 91.0];
 export const FAR_BLEAT = 329.0;
+/** The rest of the herd: when each bleats, as [time, goat, voice, loudness]. They are loud beside the camera and faint from the hollow. */
+export const HERD_BLEATS: [number, number, number, number][] = [
+  [0.9, 0, 1, 0.8], [2.6, 2, 2, 0.7], [4.3, 1, 3, 0.8], [5.9, 3, 4, 0.7], [7.0, 0, 2, 0.6],
+  [8.9, 2, 1, 0.45], [10.6, 1, 4, 0.45], [12.6, 3, 2, 0.6], [14.2, 0, 3, 0.5], [16.3, 1, 1, 0.45], [17.7, 2, 4, 0.4],
+  [22.7, 0, 3, 0.5], [23.3, 3, 2, 0.45], [24.0, 1, 1, 0.45], [26.6, 2, 4, 0.4], [29.6, 0, 3, 0.35], [36.5, 1, 1, 0.25], [41.0, 3, 2, 0.2],
+  [57.2, 0, 3, 0.18], [64.0, 2, 4, 0.15], [72.0, 1, 1, 0.15], [81.0, 3, 2, 0.15], [95.5, 0, 3, 0.18], [104.0, 1, 4, 0.2], [108.5, 2, 1, 0.2],
+  [112.6, 1, 1, 0.6], [114.0, 3, 2, 0.5], [116.2, 0, 3, 0.6], [120.4, 2, 4, 0.6], [123.0, 1, 2, 0.5], [125.4, 0, 1, 0.4],
+  [207.0, 0, 3, 0.2], [211.0, 2, 4, 0.3], [214.0, 1, 1, 0.4], [216.6, 3, 2, 0.6], [218.6, 0, 3, 0.6], [226.0, 1, 4, 0.4], [230.2, 2, 1, 0.4], [234.0, 3, 2, 0.35],
+  [308.5, 0, 3, 0.2], [312.4, 2, 4, 0.2], [322.0, 1, 1, 0.15], [336.5, 3, 2, 0.2],
+];
 
 export const CUES: Cue[] = [
   sfx(0.3, 'bell'), sfx(9.0, 'bell'), sfx(18.4, 'bell'),
@@ -39,6 +50,7 @@ export const CUES: Cue[] = [
   sfx(24.6, 'bell'), sfx(28.5, 'bell'), sfx(35.0, 'bell'),
   // the probe wakes, and learns to bleat
   sfx(44.0, 'wake'), sfx(46.0, 'hum'), ...PROBE_BLEATS.map((t) => sfx(t, 'probe-bleat')), ...BLEATS.map((t) => sfx(t, 'bleat')),
+  ...CALLS.map((t) => sfx(t, 'call')), ...HERD_BLEATS.map(([t, , voice, gain]) => sfx(t, `herd-${voice}`, gain)),
   sfx(60.0, 'hum'), sfx(68.5, 'map'),
   // the star, and the way home
   sfx(83.5, 'wake'), sfx(89.3, 'bell'), sfx(92.0, 'hum'), sfx(99.5, 'launch'),

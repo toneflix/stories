@@ -6,8 +6,8 @@ export const MAX_DURATION = 3 * 60 + 33;
 export type Cue =
   /** Play narration line `id` from the story's narration manifest. Subtitles follow. */
   | { at: number; type: 'voice'; id: string }
-  /** Play a sound effect returned by `StoryDefinition.sounds()`. */
-  | { at: number; type: 'sfx'; id: string }
+  /** Play a sound effect returned by `StoryDefinition.sounds()`, at `gain` times its level (1 if unset). */
+  | { at: number; type: 'sfx'; id: string; gain?: number }
   /**
    * Interactive beat. Live: story time holds here until the viewer clicks the object
    * registered as `target` (see useHitTarget) or presses Space. Export: plays straight
