@@ -1,0 +1,37 @@
+{
+  "r1": {
+    "file": "r1.mp3",
+    "duration": 3.48,
+    "text": "Every evening, the boy walked five goats home."
+  },
+  "r2": {
+    "file": "r2.mp3",
+    "duration": 2.28,
+    "text": "Every evening, one of them was late."
+  },
+  "r3": {
+    "file": "r3.mp3",
+    "duration": 2.52,
+    "text": "Whatever it was, it spoke goat first."
+  },
+  "r4": {
+    "file": "r4.mp3",
+    "duration": 2.784,
+    "text": "It was lost. That, he understood."
+  },
+  "r5": {
+    "file": "r5.mp3",
+    "duration": 2.904,
+    "text": "Now he counts five goats, and one star."
+  },
+  "r6": {
+    "file": "r6.mp3",
+    "duration": 3.912,
+    "text": "It kept the goats warm all night, and never once looked down."
+  },
+  "r7": {
+    "file": "r7.mp3",
+    "duration": 1.704,
+    "text": "Goats always know the way home."
+  }
+}
