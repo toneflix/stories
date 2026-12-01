@@ -5,13 +5,9 @@ import { notFound } from 'next/navigation';
 import { CubeIcon, GitHubIcon, PlayIcon } from '@/components/Icons';
 import { StoryStats } from '@/components/StoryStats';
 import { StoryVideo } from '@/components/StoryVideo';
-import { findReleased, isReleased, releasedStories, themeLabel } from '@/content/stories';
+import { findReleased, isReleased, themeLabel } from '@/content/stories';
 import { findPreview } from '@/lib/access';
 import { siteUrl } from '@/lib/site';
-
-export function generateStaticParams() {
-  return releasedStories.map((s) => ({ slug: s.slug }));
-}
 
 export async function generateMetadata({ params }: PageProps<'/stories/[slug]'>): Promise<Metadata> {
   const { slug } = await params;
