@@ -5,13 +5,9 @@ import { notFound } from 'next/navigation';
 import { CubeIcon, GitHubIcon, PlayIcon } from '@/components/Icons';
 import { StoryStats } from '@/components/StoryStats';
 import { StoryVideo } from '@/components/StoryVideo';
-import { findReleased, isReleased, releasedStories, themeLabel } from '@/content/stories';
+import { findReleased, isReleased, themeLabel } from '@/content/stories';
 import { findPreview } from '@/lib/access';
 import { siteUrl } from '@/lib/site';
-
-export function generateStaticParams() {
-  return releasedStories.map((s) => ({ slug: s.slug }));
-}
 
 export async function generateMetadata({ params }: PageProps<'/stories/[slug]'>): Promise<Metadata> {
   const { slug } = await params;
@@ -62,6 +58,7 @@ export default async function StoryPage({ params }: PageProps<'/stories/[slug]'>
         <StoryVideo slug={story.slug} src={story.video} poster={story.poster} />
         <div className="feature-copy">
           <div className="tags">
+            {!isReleased(story.id) && <span className="tag-early">Early access</span>}
             {story.narrated && <span>Narrated</span>}
             <span>{themeLabel(story.theme)}</span>
           </div>
