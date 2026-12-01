@@ -9,7 +9,7 @@
 // See assets/README.md for where the source packs come from.
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { prune, dedup, resample, weld, simplify, flatten, join, quantize } from '@gltf-transform/functions';
+import { prune, dedup, resample, weld, simplify, flatten, join, quantize, metalRough } from '@gltf-transform/functions';
 import { EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptSimplifier, MeshoptEncoder } from 'meshoptimizer';
 import { execFileSync } from 'node:child_process';
@@ -158,8 +158,13 @@ for (const p of cfg.props ?? []) {
   const doc = await io.read(r(p.src));
   const drop = p.drop ? new RegExp(p.drop, 'i') : null;
   if (drop) for (const n of doc.getRoot().listNodes()) if (drop.test(n.getName())) n.dispose();
+  // a rigged prop keeps its rig and only the clips named
+  if (p.clips) for (const a of doc.getRoot().listAnimations()) if (!p.clips.includes(a.getName().trim())) a.dispose();
+  await doc.transform(metalRough());
+  // scans that bake their light into an emissive map would glow in the dark
+  if (p.noGlow) for (const m of doc.getRoot().listMaterials()) m.setEmissiveTexture(null).setEmissiveFactor([0, 0, 0]);
   // kits keep one node per piece so a scene can place them one by one
-  await doc.transform(prune(), dedup(), ...(p.keepParts ? [] : [flatten(), join()]), weld());
+  await doc.transform(prune(), dedup(), ...(p.keepParts || p.clips ? [] : [flatten(), join()]), weld());
   if (p.simplify) await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: p.simplify, error: p.simplifyError ?? 0.002 }));
   const size = p.textureSize ?? 1024;
   for (const t of doc.getRoot().listTextures()) {
