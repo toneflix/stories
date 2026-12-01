@@ -4,10 +4,6 @@ import { Feed } from '@/components/Feed';
 import { findReleased, releasedStories } from '@/content/stories';
 import { findPreview, previewsForViewer } from '@/lib/access';
 
-export function generateStaticParams() {
-  return releasedStories.map((s) => ({ slug: s.slug }));
-}
-
 export async function generateMetadata({ params }: PageProps<'/s/[slug]'>): Promise<Metadata> {
   const { slug } = await params;
   const story = findReleased(slug);
