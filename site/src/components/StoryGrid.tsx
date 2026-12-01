@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
-import { themeLabel, themes, type Story, type ThemeId } from '@/content/stories';
+import { isReleased, themeLabel, themes, type Story, type ThemeId } from '@/content/stories';
 
 export function StoryGrid({ stories, filters = true }: { stories: Story[]; filters?: boolean }) {
   const [theme, setTheme] = useState<ThemeId | 'all'>('all');
@@ -32,7 +32,7 @@ export function StoryGrid({ stories, filters = true }: { stories: Story[]; filte
           s.status === 'released' ? (
             <li key={s.slug}>
               <Link href={`/s/${s.slug}`} className="tile">
-                <Image src={s.poster} alt="" fill sizes="(max-width: 900px) 33vw, 220px" />
+                <Image src={s.poster} alt="" fill sizes="(max-width: 900px) 33vw, 220px" unoptimized={!isReleased(s.id)} />
                 <span className="tile-info">
                   <strong>{s.title}</strong>
                   <span>
