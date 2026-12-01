@@ -69,6 +69,26 @@ raw "$OBJ/000-041/c926cea98b1a461c95232fccd0c62133.glb" .sources/props/seedling.
 mkdir -p .sources/people
 raw "$OBJ/000-079/1a88f2e4a0724c639e81e6fe92587b9c.glb" .sources/people/makehuman-african-woman.glb
 
+# Hello, Goat and the grazing land (CC BY 4.0, credited in assets/CREDITS.md)
+# "Scifi Drone 1.1" by Jj.Mmhh
+raw "$OBJ/000-103/dd21953e81a24bd385d16eaf0c6a8ae7.glb" .sources/props/probe.glb
+# "Acacia tree" by evolveduk
+raw "$OBJ/000-015/bb14c2bb679b4d0bb1c578a27e2ddabf.glb" .sources/props/acacia.glb
+# "Rocks 3D scan" by gsxn
+raw "$OBJ/000-072/b9220720cec942fd870fd9c8af9c1494.glb" .sources/props/rock-outcrop.glb
+# "Pine wood stone 3" by 3dhdscan
+raw "$OBJ/000-123/3fa3abb88d16439ea992741b1c8c102a.glb" .sources/props/boulder.glb
+# "Termite Mound" by chaitanyak
+raw "$OBJ/000-013/1479964b7e2a4190b107a0d2e0bc2cf8.glb" .sources/props/termite-mound.glb
+# "Mud Hut" by rhcreations
+raw "$OBJ/000-074/033e9356487346dabbf2ac61134bf236.glb" .sources/props/mud-hut.glb
+# "Grass patches" by bumstrum
+raw "$OBJ/000-083/6952780b80594a31aab2dedf7249a47a.glb" .sources/props/grass-patches.glb
+# "Cow bell from Poly by Google" by ie-niels
+raw "$OBJ/000-159/b1d86b6624174981b08f0c0c8bdc4f31.glb" .sources/props/cowbell.glb
+# "Wooden Fence" by shedmon
+raw "$OBJ/000-074/bd8afe2fa6c24d238a761bc4751ebb03.glb" .sources/props/wooden-fence.glb
+
 # Realistic people (MIT): Microsoft Rocketbox avatars and animations, from GitHub.
 # Only the files we use are checked out (the full repository is several GB).
 RB=.sources/rocketbox/repo
@@ -81,8 +101,10 @@ ANIMS="$ST/m_sit_chair_idle_neutral_01.max.fbx $ST/m_sit_chair_gestic_shrug_01.m
 ANIMS="$ANIMS $ST/f_drink_idle.max.fbx $ST/f_drink_drinking.max.fbx $ST/f_idle_look_around_01.max.fbx $ST/f_idle_nervous_01.max.fbx $ST/f_try_door_inwards.max.fbx $ST/f_gestic_thoughtful_01.max.fbx $XY/f_walk_slow_01.max.fbx"
 # Seed Vault
 ANIMS="$ANIMS $XY/f_walk_neutral_02.max.fbx $ST/f_idle_neutral_02.max.fbx $ST/f_crouch_in.max.fbx $ST/f_crouch_idle.max.fbx $ST/f_crouch_gestic.max.fbx $ST/f_crouch_out.max.fbx $ST/f_idle_look_around_02.max.fbx $ST/f_idle_cough_01.max.fbx $ST/f_hold_bag_idle_01.max.fbx $ST/f_cheer_02.max.fbx $ST/f_idle_dust_01.max.fbx $ST/f_gestic_listen_sad_01.max.fbx $XY/f_run_slow_01.max.fbx"
-PRO=Assets/Avatars/Professions; KID=Assets/Avatars/Children
-git -C "$RB" sparse-checkout set --no-cone "$KID/Female_Child_02/Export/Female_Child_02.fbx" "$KID/Female_Child_02/Textures/*" "$AV/Male_Adult_12/Export/Male_Adult_12.fbx" "$AV/Male_Adult_12/Textures/*" "$AV/Female_Party_02/Export/Female_Party_02.fbx" "$AV/Female_Party_02/Textures/*" "$PRO/Business_Female_01/Export/Business_Female_01.fbx" "$PRO/Business_Female_01/Textures/*" $ANIMS
+# Hello, Goat
+ANIMS="$ANIMS $XY/m_walk_neutral_02.max.fbx $XY/m_walk_slow_01.max.fbx $XY/m_run_neutral_01.max.fbx $ST/m_crouch_in.max.fbx $ST/m_crouch_idle.max.fbx $ST/m_crouch_gestic.max.fbx $ST/m_crouch_out.max.fbx $ST/m_idle_neutral_03.max.fbx $ST/m_idle_look_around_01.max.fbx $ST/m_idle_scratch_head_01.max.fbx $ST/m_gestic_thoughtful_01.max.fbx $ST/m_wave_01.max.fbx $ST/m_cheer_01.max.fbx"
+PRO=Assets/Avatars/Professions; KID=Assets/Avatars/Children; PET=Assets/Animals
+git -C "$RB" sparse-checkout set --no-cone "$KID/Female_Child_02/Export/Female_Child_02.fbx" "$KID/Female_Child_02/Textures/*" "$KID/Male_Child_02/Export/Male_Child_02.fbx" "$KID/Male_Child_02/Textures/*" "$PET/Goat_Brown_01/Export/Goat_Brown_01.fbx" "$PET/Goat_Brown_01/Textures/*" "$PET/Goat_White_01/Export/Goat_White_01.fbx" "$PET/Goat_White_01/Textures/*" "$AV/Male_Adult_12/Export/Male_Adult_12.fbx" "$AV/Male_Adult_12/Textures/*" "$AV/Female_Party_02/Export/Female_Party_02.fbx" "$AV/Female_Party_02/Textures/*" "$PRO/Business_Female_01/Export/Business_Female_01.fbx" "$PRO/Business_Female_01/Textures/*" $ANIMS
 git -C "$RB" checkout -q HEAD
 mkdir -p .sources/rocketbox/avatars .sources/rocketbox/anims
 for a in Male_Adult_12 Female_Party_02; do
@@ -95,9 +117,14 @@ for a in Business_Female_01; do
   cp "$RB/$PRO/$a/Export/$a.fbx" ".sources/rocketbox/avatars/$a/"
   cp -r "$RB/$PRO/$a/Textures" ".sources/rocketbox/avatars/$a/"
 done
-for a in Female_Child_02; do
+for a in Female_Child_02 Male_Child_02; do
   mkdir -p ".sources/rocketbox/avatars/$a"
   cp "$RB/$KID/$a/Export/$a.fbx" ".sources/rocketbox/avatars/$a/"
   cp -r "$RB/$KID/$a/Textures" ".sources/rocketbox/avatars/$a/"
+done
+for a in Goat_Brown_01 Goat_White_01; do
+  mkdir -p ".sources/rocketbox/avatars/$a"
+  cp "$RB/$PET/$a/Export/$a.fbx" ".sources/rocketbox/avatars/$a/"
+  cp -r "$RB/$PET/$a/Textures" ".sources/rocketbox/avatars/$a/"
 done
 for f in $ANIMS; do cp "$RB/$f" .sources/rocketbox/anims/; done
